@@ -19,6 +19,7 @@ commit `8705fa8`, sauf mention explicite de `upstream/testing`.
 | 2026-09-28 | Rédaction initiale (proposition) | — |
 | 2026-11-06 | Synchronisation vérifiée par le propriétaire : `origin/lot-2-refactorisation` = HEAD = `8705fa8`, aucun commit distant en avance | Propriétaire |
 | 2026-11-06 | Clôture de E0 : arbitrages A-01 à A-08 validés (§10.1), orientations P1 à P5 acceptées (§10.3), codes de sortie 0/1/2/3 confirmés (§10.4), contrat runtime à harmoniser avant E6, faux objets `matrix-nio` reportés de E1 à E3 | Propriétaire |
+| 2026-11-08 | Clôture de E3 : §7.1 aligné sur le comportement caractérisé (C-04, C-05, C-17 : `sleep(3)` ; C-04, C-06, C-17 : `legacy_defect` ; C-20 : traitement complet du message ; C-21 : reformulé) ; décision sur `uv.lock` reportée à E4 | Propriétaire |
 
 Les recommandations d'origine sont conservées dans les tableaux pour la
 traçabilité ; la colonne « État » ou la mention « Décision » indique ce qui a
@@ -527,7 +528,9 @@ l'étape précédente passent.
   `requirements.txt` (traitement à décider, voir prérequis).
 - **Prérequis** : décision du propriétaire, avant l'exécution d'E4, sur le
   maintien, la génération ou la suppression de `requirements.txt` (point
-  non couvert par A-07, qui ne concerne que `arn-messager.py`).
+  non couvert par A-07, qui ne concerne que `arn-messager.py`). Décision sur
+  `uv.lock` (versionné, ignoré, ou exécution `uv run --no-project`) prise au
+  même moment (reportée d'E3 le 2026-11-08).
 - **Modifications** : `matrix-nio` 0.25.x/0.26.x sans `[e2e]`,
   `PyYAML>=6.0.1,<7`, retrait de `python-olm` et `wheel` ; `dnspython`
   conservé jusqu'à E6.
@@ -759,9 +762,9 @@ client est un `AsyncMock` et `sleep` est patché.
 | C-01 | Invitation par un expéditeur hors `botusers` | Aucune action, WARNING |
 | C-02 | Invitation dont `state_key` n'est pas le bot | Aucune action |
 | C-03 | Invitation par le bot WhatsApp | `join`, `!wa reconnect`, `sleep(3)`, `!wa set-relay`, `ask_portal_admin` |
-| C-04 | Invitation par le bot Signal | `join`, `!wa reconnect`, `!sg set-relay`, `ask_portal_admin` |
-| C-05 | Invitation par l'unique humain du domaine autorisé | `join`, `reconnect`, `ask_im` |
-| C-06 | Invitation par un humain alors qu'un second humain est présent | Message FR de refus, `sleep(3)`, `leave`, `forget` |
+| C-04 | Invitation par le bot Signal | `join`, `!wa reconnect`, `sleep(3)`, `!sg set-relay`, `ask_portal_admin` ; `!wa reconnect` envoyé dans un salon Signal (`legacy_defect`, L2-AM-007) |
+| C-05 | Invitation par l'unique humain du domaine autorisé | `join`, `!wa reconnect`, `sleep(3)`, `ask_im` |
+| C-06 | Invitation par un humain alors qu'un second humain est présent | `join`, `!wa reconnect`, `sleep(3)`, message FR de refus codé en dur hors i18n, `sleep(3)`, `leave`, `forget` (`legacy_defect`, L2-AM-034) |
 | C-07 | Échec de `join` trois fois | ERROR journalisé, puis envoi de messages malgré tout (`legacy_defect`) |
 | C-08 | `!am whatsapp` autorisé | Invitation du bot, `create`, `set-relay`, `invite-link`, délais 3/3/7 |
 | C-09 | `!am whatsapp` avec `RoomInviteError` | Message d'erreur préfixé, puis `create` envoyé quand même (`legacy_defect`) |
@@ -772,11 +775,11 @@ client est un `AsyncMock` et `sleep` est patché.
 | C-14 | `!am unbridge signal`, `!am ciao signal`, `!am sync signal` | `unbridge`, `delete-portal`, `sync` |
 | C-15 | `!am reset` par un utilisateur non « allowed » | `set-relay` WhatsApp envoyé (`legacy_defect`) |
 | C-16 | Relais `!wa …` par un admin ; par un non-admin | Relayé ; ignoré |
-| C-17 | `!am @alice:sans-nuage.fr` envoyé par un puppet WhatsApp | `!wa set-pl <bot> 100`, `invite`, `invited`, `!wa`/`!sg set-pl alice 100` |
+| C-17 | `!am @alice:sans-nuage.fr` envoyé par un puppet WhatsApp | Émission de `!wa set-pl <bot> 100`, `sleep(3)`, `invite`, `invited`, émission de `!wa`/`!sg set-pl alice 100` ; un puppet peut déclencher l'invitation et l'émission de ces commandes (`legacy_defect`, L2-AM-031). Le test vérifie l'émission des commandes, pas leur application par Mautrix |
 | C-18 | `!am alice@sans-nuage.fr` | Converti en `@alice:sans-nuage.fr` |
 | C-19 | `!am @bot:sans-nuage.fr` (le bot lui-même) | Aucune invitation |
-| C-20 | `!am @x:evilsans-nuage.fr` / `!am @a:b:sans-nuage.fr` avec `botusers=["sans-nuage.fr"]` | Premier refusé par la regex ; second **accepté** et invité tel quel (`legacy_defect`) — vérifié par exécution isolée de la regex |
-| C-21 | Expéditeur `@x:evilsans-nuage.fr` et `!am whatsapp` | Passe le filtre `endswith` (`legacy_defect`) |
+| C-20 | `!am @x:evilsans-nuage.fr` / `!am @a:b:sans-nuage.fr` avec `botusers=["sans-nuage.fr"]` | Premier refusé par la regex ; second **accepté** et invité tel quel (`legacy_defect`) — vérifié sur le traitement complet du message (`Callbacks.message`), et non par une exécution isolée de la regex |
+| C-21 | Expéditeur `@x:evilsans-nuage.fr` | Passe le filtre `botusers` par `endswith` (`:192`). Avec `!am whatsapp` : le contrôle `allowed` (`:191`, qui exige `:sans-nuage.fr`) empêche toute action. Avec `!am reset` : commande non autorisée exécutée, `!wa set-relay` envoyé (`legacy_defect`, L2-AM-008) |
 | C-22 | Invitation échouée (`RoomInviteError`) sur `!am <mxid>` | Message préfixé `!wa` |
 | C-23 | Message émis par le bot lui-même | Ignoré |
 | C-24 | `load_config` : fichier absent, fichier vide, `server` absent | Valeurs par défaut, `AttributeError`, résolution DNS (mockée) |
