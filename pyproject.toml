@@ -5,9 +5,17 @@ description = "Bot Matrix d'administration des salons-portails des bridges Mautr
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
-# Dépendances d'exécution inchangées : elles restent dans requirements.txt
-# jusqu'à E4.
-dependencies = []
+# Source unique des dépendances (A-09). Versions exactes figées par uv.lock
+# (A-10). Après toute modification :
+#   uv lock
+#   uv export --format requirements-txt --no-emit-project -o requirements.txt
+# Aucun extra [e2e] : E2EE hors du POC.
+dependencies = [
+    "matrix-nio>=0.26,<0.27",
+    "PyYAML>=6.0.1,<7",
+    # Utilisé seulement par la découverte DNS, supprimée en E6.
+    "dnspython==2.3.0",
+]
 
 [project.optional-dependencies]
 test = [

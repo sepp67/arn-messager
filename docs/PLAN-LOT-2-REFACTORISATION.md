@@ -20,6 +20,7 @@ commit `8705fa8`, sauf mention explicite de `upstream/testing`.
 | 2026-11-06 | Synchronisation vérifiée par le propriétaire : `origin/lot-2-refactorisation` = HEAD = `8705fa8`, aucun commit distant en avance | Propriétaire |
 | 2026-11-06 | Clôture de E0 : arbitrages A-01 à A-08 validés (§10.1), orientations P1 à P5 acceptées (§10.3), codes de sortie 0/1/2/3 confirmés (§10.4), contrat runtime à harmoniser avant E6, faux objets `matrix-nio` reportés de E1 à E3 | Propriétaire |
 | 2026-11-08 | Clôture de E3 : §7.1 aligné sur le comportement caractérisé (C-04, C-05, C-17 : `sleep(3)` ; C-04, C-06, C-17 : `legacy_defect` ; C-20 : traitement complet du message ; C-21 : reformulé) ; décision sur `uv.lock` reportée à E4 | Propriétaire |
+| 2026-11-08 | Arbitrages A-09 (dépendances) et A-10 (verrouillage) validés (§10.1) | Propriétaire |
 
 Les recommandations d'origine sont conservées dans les tableaux pour la
 traçabilité ; la colonne « État » ou la mention « Décision » indique ce qui a
@@ -524,13 +525,10 @@ l'étape précédente passent.
 
 - **Objectif** : sortir de `matrix-nio` 0.20.1 et de l'E2EE avant d'écrire du
   nouveau code (L2-AM-024, L2-AM-025).
-- **Fichiers** : `pyproject.toml` (dépendances d'exécution épinglées),
-  `requirements.txt` (traitement à décider, voir prérequis).
-- **Prérequis** : décision du propriétaire, avant l'exécution d'E4, sur le
-  maintien, la génération ou la suppression de `requirements.txt` (point
-  non couvert par A-07, qui ne concerne que `arn-messager.py`). Décision sur
-  `uv.lock` (versionné, ignoré, ou exécution `uv run --no-project`) prise au
-  même moment (reportée d'E3 le 2026-11-08).
+- **Fichiers** : `pyproject.toml` (dépendances d'exécution), `uv.lock`
+  (versions exactes), `requirements.txt` (export généré), test d'import.
+- **Prérequis** : levés le 2026-11-08 par A-09 (`requirements.txt` généré
+  depuis `pyproject.toml`) et A-10 (`uv.lock` versionné).
 - **Modifications** : `matrix-nio` 0.25.x/0.26.x sans `[e2e]`,
   `PyYAML>=6.0.1,<7`, retrait de `python-olm` et `wheel` ; `dnspython`
   conservé jusqu'à E6.
@@ -936,6 +934,8 @@ colonne « État » consigne la décision.
 | A-06 | Version de Python cible | Non spécifiée (RT-AM-005 ne traite que le CPU) ; poste local en 3.10.12 | `requires-python >=3.10`, CI en 3.10 et 3.12 ; l'image du Lot 4 fixera la version | **VALIDÉ (2026-11-06)** — Python ≥ 3.10 ; CI en 3.10 et 3.12 |
 | A-07 | Conserver un script `arn-messager.py` de compatibilité | Aucun déploiement historique à maintenir pour ce fork | Supprimer, point d'entrée `python -m arn_messager` | **VALIDÉ (2026-11-06)** — suppression sans shim en fin de Lot 2 (E16), une fois le nouveau point d'entrée et les tests validés |
 | A-08 | Clé de configuration inconnue | RT-AM-019 (TO_VALIDATE) | Échec au démarrage (code 2) | **VALIDÉ (2026-11-06)** — clé inconnue refusée, erreur de configuration explicite, code 2 ; report dans le contrat avant E6 (§10.5) |
+| A-09 | Gestion des dépendances : `pyproject.toml` et `requirements.txt` | Une seule liste à maintenir ; installation historique par `pip install -r requirements.txt` (README) | `pyproject.toml` source unique ; `requirements.txt` généré | **VALIDÉ (2026-11-08)** — `pyproject.toml` est l'unique source de vérité ; `requirements.txt` est conservé comme export généré (`uv export --format requirements-txt --no-emit-project -o requirements.txt`), jamais édité à la main |
+| A-10 | Verrouillage des dépendances | Installations reproductibles ; compatibilité Python 3.12 et 3.14 | `uv.lock` versionné | **VALIDÉ (2026-11-08)** — `uv.lock` généré par `uv lock` et versionné ; le projet reste compatible avec Python 3.12 et 3.14 (`requires-python >=3.10` inchangé, A-06) |
 
 ### 10.2 Risques et points ouverts
 

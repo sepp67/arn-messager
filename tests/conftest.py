@@ -3,7 +3,8 @@
 Faux objets matrix-nio (E3) : seuls les attributs et signatures réellement
 utilisés par arn-messager.py sont reproduits, d'après matrix-nio 0.20.1
 (nio/client/async_client.py, nio/responses.py, nio/rooms.py,
-nio/events/*.py). Aucun comportement Matrix n'est simulé.
+nio/events/*.py), inchangés en 0.26.0 : tests/test_nio_compat.py les
+confronte à la version installée. Aucun comportement Matrix n'est simulé.
 """
 
 import importlib.util
