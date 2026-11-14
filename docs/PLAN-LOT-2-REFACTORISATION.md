@@ -21,6 +21,7 @@ commit `8705fa8`, sauf mention explicite de `upstream/testing`.
 | 2026-11-06 | Clôture de E0 : arbitrages A-01 à A-08 validés (§10.1), orientations P1 à P5 acceptées (§10.3), codes de sortie 0/1/2/3 confirmés (§10.4), contrat runtime à harmoniser avant E6, faux objets `matrix-nio` reportés de E1 à E3 | Propriétaire |
 | 2026-11-08 | Clôture de E3 : §7.1 aligné sur le comportement caractérisé (C-04, C-05, C-17 : `sleep(3)` ; C-04, C-06, C-17 : `legacy_defect` ; C-20 : traitement complet du message ; C-21 : reformulé) ; décision sur `uv.lock` reportée à E4 | Propriétaire |
 | 2026-11-08 | Arbitrages A-09 (dépendances) et A-10 (verrouillage) validés (§10.1) | Propriétaire |
+| 2026-11-14 | Clôture de E5 : politique d'autorisation de `is_allowed()` validée (ports exacts, IP textuelles, casse ASCII ignorée pour l'hôte, pas de sous-domaine, entrée invalide = erreur) ; package importable mais non installable ; limites à réexaminer en E11 | Propriétaire |
 
 Les recommandations d'origine sont conservées dans les tableaux pour la
 traçabilité ; la colonne « État » ou la mention « Décision » indique ce qui a
@@ -557,6 +558,26 @@ l'étape précédente passent.
 - **Validation** : couverture ≥ 95 % du module.
 - **Risques** : trop de rigueur, qui rejetterait des MXID historiques
   (localparts majuscules). À documenter.
+- **Arbitrages validés (2026-11-14)** — choix du projet pour `is_allowed()`,
+  à distinguer de la spécification Matrix :
+  - *Exigence du protocole Matrix* : un MXID a la forme
+    `@localpart:server_name`, où `server_name` = nom d'hôte (DNS, IPv4 ou
+    IPv6 entre crochets) suivi d'un port optionnel.
+  - *Choix du projet* (la spécification ne fixe pas de règle d'autorisation) :
+    1. ports comparés exactement : `example.org` et `example.org:8448` sont
+       distincts ;
+    2. adresses IPv4 et IPv6 comparées textuellement, sans normalisation de
+       leur représentation (`[2001:db8::1]` ≠ `[2001:db8:0:0::1]`) ;
+    3. noms d'hôte comparés sans tenir compte de la casse ASCII ;
+    4. aucun sous-domaine autorisé implicitement, aucune comparaison par
+       suffixe ;
+    5. toute entrée invalide de `allowed_domains` provoque une erreur
+       explicite (une chaîne seule au lieu d'une liste aussi).
+- **Packaging** : `src/arn_messager/` est importable par les tests grâce à
+  `pythonpath = ["src"]` (configuration pytest) ; il n'est **pas encore
+  installable** (aucun backend de build, projet virtuel pour uv). La décision
+  de packaging est reportée à l'étape qui crée le point d'entrée.
+- **Limites à réexaminer en E11** : voir E11.
 - **Commit** : C5.
 
 ### E6 — Configuration stricte (schéma du contrat)
@@ -653,6 +674,16 @@ l'étape précédente passent.
   suffixe.
 - **Tests** : inversion explicite des tests `legacy_defect` concernés
   (message de commit listant chaque test inversé).
+- **Limites de `mxid.py` à réexaminer avant de le brancher** (relevées en
+  E5, 2026-11-14) :
+  - les localparts historiques contenant des majuscules (autorisés par la
+    spécification Matrix pour les comptes anciens) sont rejetés, jamais
+    normalisés : vérifier si l'installation réelle en contient et décider
+    d'une éventuelle tolérance explicite ;
+  - la validation des noms DNS (étiquettes de 1 à 63 caractères
+    `[A-Za-z0-9-]`, sans tiret initial ou final) est plus stricte que la
+    grammaire Matrix (`[A-Za-z0-9.-]`) : confirmer qu'aucun nom de serveur
+    réellement utilisé n'est rejeté.
 - **Commit** : C11.
 
 ### E12 — Adaptateur Matrix, attentes asynchrones et erreurs

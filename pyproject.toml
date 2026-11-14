@@ -21,10 +21,15 @@ dependencies = [
 test = [
     "pytest>=8",
     "pytest-asyncio>=0.24",
+    # Mesure de couverture exigée par le plan (E5 : >= 95 % de mxid).
+    "pytest-cov>=5",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Package src/ importable par les tests sans installation (projet virtuel
+# pour uv, aucun backend de build à ce stade).
+pythonpath = ["src"]
 addopts = ["--strict-markers", "--strict-config"]
 markers = [
     "legacy_defect: comportement historique défectueux, caractérisé tel quel et inversé par le commit qui le corrige",

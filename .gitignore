@@ -7,6 +7,11 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
+# Couverture de tests
+.coverage
+.coverage.*
+htmlcov/
+
 # Configurations locales (contiennent des secrets) :
 # chemin par défaut du script historique et fichiers USER_SERVER.yml dérivés de -u
 /config.yml
