@@ -32,7 +32,8 @@ import ipaddress
 import re
 from dataclasses import dataclass
 
-__all__ = ["Mxid", "MxidError", "is_allowed", "parse_mxid"]
+__all__ = ["Mxid", "MxidError", "is_allowed", "parse_mxid",
+           "validate_server_name"]
 
 MAX_MXID_LENGTH = 255
 MAX_DNS_NAME_LENGTH = 255
@@ -104,6 +105,15 @@ def is_allowed(mxid, allowed_domains):
     key = _comparison_key(mxid.server_name)
     allowed = [_comparison_key(domain) for domain in allowed_domains]
     return key in allowed
+
+
+def validate_server_name(server_name):
+    """Valide un nom de serveur ``hôte[:port]`` selon la grammaire du module.
+
+    Lève ``MxidError`` s'il est invalide, ``TypeError`` si ce n'est pas une
+    chaîne.
+    """
+    _split_server_name(server_name)
 
 
 def _comparison_key(server_name):

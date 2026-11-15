@@ -1,0 +1,39 @@
+# Configuration valide minimale : uniquement les clés obligatoires du
+# contrat runtime §3.1 (valeurs factices, aucun secret).
+runtime_contract_version: 1
+
+matrix:
+  mxid: "@arnmessager:bridges.example.org"
+  homeserver_url: "https://bridges.example.org"
+  allowed_domains:
+    - "users.example.org"
+
+secrets:
+  matrix_password_file: "/run/secrets/matrix_password"
+  postgresql_password_file: "/run/secrets/postgres_password"
+
+networks:
+  whatsapp:
+    enabled: true
+    bot: "@whatsappbot:bridges.example.org"
+    command_prefix: "!wa"
+    puppet_regex: "whatsapp_.+"
+
+claims:
+  identifier_length: 6
+  code_length: 6
+  code_ttl_seconds: 86400
+  pending_room_ttl_seconds: 1800
+  max_code_attempts: 3
+  max_unknown_identifier_attempts: 3
+
+power_levels:
+  owner: 50
+  technical: 100
+
+postgresql:
+  host: "postgresql.example.org"
+  port: 5432
+  database: "arn_messager"
+  user: "arn_messager"
+  sslmode: "disable"

@@ -1,0 +1,58 @@
+runtime_contract_version: 1
+
+matrix:
+  mxid: "@arnmessager:matrix-bridges.example.com"
+  homeserver_url: "https://matrix-bridges.example.com"
+  # mot de passe : lu depuis secrets.matrix_password_file, uniquement si
+  # aucune session valide n'existe déjà dans /data/session/ (RT-AM-020)
+
+  allowed_domains:
+    - "matrix-users.example.com"
+  admins: []
+  technical_accounts: []
+
+secrets:
+  matrix_password_file: "/run/secrets/matrix_password"
+  postgresql_password_file: "/run/secrets/postgres_password"
+
+networks:
+  whatsapp:
+    enabled: true
+    bot: "@whatsappbot:matrix-bridges.example.com"
+    command_prefix: "!wa"
+    puppet_regex: "whatsapp_.+"   # localpart seul ; domaine = celui de `bot` (D-06-C) ; format réel À TESTER (PF-AM-007)
+    shared_number: ""
+  signal:
+    enabled: true
+    bot: "@signalbot:matrix-bridges.example.com"
+    command_prefix: "!sg"
+    puppet_regex: "signal_.+"     # localpart seul ; domaine = celui de `bot` (D-06-C) ; format réel À TESTER (PF-AM-007)
+    shared_number: ""
+
+claims:
+  identifier_length: 6
+  identifier_alphabet: "ABCDEFGHJKMNPQRSTUVWXYZ23456789"   # facultatif ; défaut = cdc §4.2
+  code_length: 6
+  code_ttl_seconds: 86400
+  pending_room_ttl_seconds: 1800
+  max_code_attempts: 3
+  max_unknown_identifier_attempts: 3
+
+power_levels:
+  owner: 50
+  technical: 100
+
+postgresql:
+  host: "matrix-postgresql-internal"   # matrix_postgres_host, réutilisé du rôle
+  port: 5432
+  database: "arn_messager"
+  user: "arn_messager"
+  sslmode: "disable"   # matrix_arn_messager_postgres_sslmode, variable dédiée (RT-AM-034)
+  # password : lue depuis secrets.postgresql_password_file
+
+# Section facultative (A-04, D-09 à D-12) : omise par défaut par Ansible ;
+# valeurs ci-dessous = défauts du programme.
+bot:
+  display_name: "ARN-Messager"
+  lang: "en_US"            # en_US ou fr_FR
+  device_name: "ARN-Messager"

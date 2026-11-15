@@ -9,7 +9,13 @@ import dataclasses
 
 import pytest
 
-from arn_messager.mxid import Mxid, MxidError, is_allowed, parse_mxid
+from arn_messager.mxid import (
+    Mxid,
+    MxidError,
+    is_allowed,
+    parse_mxid,
+    validate_server_name,
+)
 
 
 # ── parse_mxid : cas valides ─────────────────────────────────────────────────
@@ -219,3 +225,24 @@ def test_is_allowed_rejects_non_string_allowed_entry():
 def test_is_allowed_requires_parsed_mxid(value):
     with pytest.raises(TypeError, match="Mxid attendu"):
         is_allowed(value, ALLOWED)
+
+
+# ── validate_server_name ─────────────────────────────────────────────────────
+@pytest.mark.parametrize("server_name", [
+    "example.org", "example.org:8448", "192.168.1.10", "[2001:db8::1]:8448",
+])
+def test_validate_server_name_accepts_valid(server_name):
+    assert validate_server_name(server_name) is None
+
+
+@pytest.mark.parametrize("server_name", [
+    "", "*.example.org", "example.org:0", "[::1", "exa mple.org",
+])
+def test_validate_server_name_rejects_invalid(server_name):
+    with pytest.raises(MxidError):
+        validate_server_name(server_name)
+
+
+def test_validate_server_name_rejects_non_string():
+    with pytest.raises(TypeError):
+        validate_server_name(None)
