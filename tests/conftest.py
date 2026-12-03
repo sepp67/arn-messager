@@ -8,9 +8,11 @@ confronte à la version installée. Aucun comportement Matrix n'est simulé.
 """
 
 import importlib.util
+import logging
 import socket
 import sys
 import time
+import traceback
 import types
 import warnings
 from pathlib import Path
@@ -224,6 +226,71 @@ def _compile_legacy(path):
     assert lineno == KNOWN_ESCAPE_WARNING_LINE, found
     assert "invalid escape sequence" in message and "\\." in message, found
     return code
+
+
+# ── Plan §7.5 : aucun secret factice dans les journaux, sur toute la suite ──
+class _SecretSentinel(logging.Handler):
+    """Handler attaché au logger racine pendant toute la session : relève
+    tout enregistrement contenant un des deux secrets factices du plan §7.5
+    (message formaté, exception même sans ``exc_text``, ``stack_info``).
+
+    Ce n'est pas une preuve universelle d'absence de secrets. Limites : les
+    loggers qui ne propagent pas vers la racine (``propagate=False``) lui
+    échappent ; un message DEBUG non créé faute de niveau effectif suffisant
+    n'est pas vu ; les tests d'injection de ``tests/security/test_logging.py``
+    la retirent temporairement et explicitement pour ne vérifier que le
+    handler ARN-Messager."""
+
+    def __init__(self):
+        super().__init__(logging.NOTSET)
+        self.leaks = 0
+
+    def emit(self, record):
+        texts = [record.exc_text or "", record.stack_info or ""]
+        try:
+            texts.append(record.getMessage())
+        except Exception:
+            texts.append(f"{record.msg!s} {record.args!r}")
+        if record.exc_info:
+            texts.append("".join(traceback.format_exception(*record.exc_info)))
+        if any(secret in text for text in texts
+               for secret in (FAKE_PASSWORD, FAKE_TOKEN)):
+            self.leaks += 1
+
+
+_SENTINEL = _SecretSentinel()
+
+
+def pytest_configure(config):
+    logging.getLogger().addHandler(_SENTINEL)
+
+
+def pytest_unconfigure(config):
+    logging.getLogger().removeHandler(_SENTINEL)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_setup(item):
+    _SENTINEL.leaks = 0
+    return (yield)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_teardown(item, nextitem):
+    # Après le démontage complet : couvre setup, call et teardown.
+    result = yield
+    leaks, _SENTINEL.leaks = _SENTINEL.leaks, 0
+    if leaks:
+        raise AssertionError(
+            f"{leaks} enregistrement(s) de journal contenant un secret factice")
+    return result
+
+
+@pytest.fixture(autouse=True)
+def capture_debug_logs(caplog):
+    """Abaisse le niveau racine à DEBUG pendant le test pour que la sentinelle
+    voie aussi les enregistrements DEBUG."""
+    caplog.set_level(logging.DEBUG)
 
 
 @pytest.fixture
