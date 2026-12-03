@@ -3,8 +3,8 @@
 | Champ | Valeur |
 |---|---|
 | Date de rédaction | 2026-09-28 |
-| Dernière mise à jour | 2026-11-06 — clôture documentaire de E0 |
-| Statut | Plan validé — **E0 validée**, **E1 non commencée** ; aucun développement engagé |
+| Dernière mise à jour | 2026-12-03 — consolidation documentaire finale avant E9bis et E10 (§10.7) |
+| Statut | Plan validé — **E0 à E9 validées et clôturées** ; **E9bis et E10 non commencées** ; arbitrages ARB-E10-01 à ARB-E10-08 validés ; consolidation documentaire en attente d'audit humain |
 | Commit analysé | `8705fa8840f2192ff270f795c17da695fd6f1c92` |
 | Branche analysée | `lot-2-refactorisation` (identique à `master` et `upstream/master`) |
 | Verdict | **GO LOT 2 SOUS CONDITIONS** (voir section 11) |
@@ -22,6 +22,11 @@ commit `8705fa8`, sauf mention explicite de `upstream/testing`.
 | 2026-11-08 | Clôture de E3 : §7.1 aligné sur le comportement caractérisé (C-04, C-05, C-17 : `sleep(3)` ; C-04, C-06, C-17 : `legacy_defect` ; C-20 : traitement complet du message ; C-21 : reformulé) ; décision sur `uv.lock` reportée à E4 | Propriétaire |
 | 2026-11-08 | Arbitrages A-09 (dépendances) et A-10 (verrouillage) validés (§10.1) | Propriétaire |
 | 2026-11-14 | Clôture de E5 : politique d'autorisation de `is_allowed()` validée (ports exacts, IP textuelles, casse ASCII ignorée pour l'hôte, pas de sous-domaine, entrée invalide = erreur) ; package importable mais non installable ; limites à réexaminer en E11 | Propriétaire |
+| 2026-11-15 | Arbitrages D-01 à D-13 validés (§10.6) ; harmonisation du contrat runtime (§3.1, §12, §13, RT-AM-013/014/016/019/020/069), du cdc (§4.2, §12) et du préflight ; E6, E10, E11, E13, E16, §7.4 à §7.6 alignés ; retrait de `dnspython` déplacé d'E6 à E16 | Propriétaire |
+| 2026-11-15 | Arbitrage D-06-C validé (domaine des ghost puppets = domaine du bot du réseau) ; point ouvert D-06 fermé ; contrat §3.1/RT-AM-052/§12/§13, cdc §2.1/§12.1, préflight et plan (E6, E11, §7.7, §10.6, §11) alignés | Propriétaire |
+| 2026-11-15 | Revue documentaire finale avant E6 : B-01 (formulation D-06 alignée sur D-06-C), B-02 (`owner < technical` règle générale, 50/100 valeurs de référence), B-03 (cas des réseaux désactivés et de `shared_number`) ; RT-AM-026 `CONFIRMED` ; états P1, §10.5, L2-AM-028, §2, §10.2 et §11 actualisés | Propriétaire |
+| 2026-12-03 | Arbitrages ARB-E10-01 à ARB-E10-03 validés (gestion des réseaux désactivés, §10.7), en réponse au point E9-A03 de l'audit indépendant d'E9 ; §2, §5.1, E10, E12, §7.2, §7.3, C10, S-15, §10.2 et §11 alignés ; points du §10.7.9 laissés ouverts | Propriétaire |
+| 2026-12-03 | Arbitrages ARB-E10-04 à ARB-E10-08 validés (option A) et corrections DOC-E10-01 à DOC-E10-04 ; points du §10.7.9 tranchés ; nouvelle étape E9bis et commit C9bis (validation des préfixes) ; S-16 ; contrat runtime §3.1, RT-AM-051 et §13 alignés ; points résiduels R-01 et R-02 consignés (§10.7.9) | Propriétaire |
 
 Les recommandations d'origine sont conservées dans les tableaux pour la
 traçabilité ; la colonne « État » ou la mention « Décision » indique ce qui a
@@ -57,7 +62,8 @@ parcours**. Concrètement, à la sortie du Lot 2 :
   préfixes de commande des bridges).
 - Analyse et validation des identifiants Matrix (MXID, nom de serveur).
 - Nouveau chargement de configuration strict, aligné sur le contrat runtime
-  (§12 du contrat), y compris la lecture des secrets par fichiers montés.
+  (contrat runtime §3.1 et §12), y compris la lecture des secrets par
+  fichiers montés.
 - Journalisation sans secrets (filtre de rédaction, suppression des
   journalisations brutes).
 - Remplacement des 7 appels `time.sleep()` par des attentes asynchrones.
@@ -103,11 +109,36 @@ de la configuration), mais n'en implémente aucun comportement.
 | Préflight croisé (v4, fichier nommé v3) | `../PREFLIGHT-CROISE-ARN-MESSAGER-ANSIBLE-v3.md` | Audit à vérifier (cité « PF-AM-NNN ») |
 
 Les trois documents ont été lus intégralement. Ils ne sont pas modifiés par
-cette intervention.
+cette intervention (rédaction initiale du 2026-09-28). Ils ont depuis été
+harmonisés le 2026-11-15 avant E6 (§10.5, §10.6). Les noms de fichiers
+`…-v3.md` sont conservés ; la version documentaire fait foi par le titre
+interne (v4).
 
 ---
 
 ## 2. État Git et état initial du dépôt
+
+Les sous-sections 2.1 à 2.6 décrivent l'**état initial audité** lors de la
+rédaction (2026-09-28), conservé pour la traçabilité (chemin et
+environnement de l'ancien poste compris, actualisation reportée).
+
+**État du Lot 2 au 2026-12-03** (relevé par `git log` sur
+`lot-2-refactorisation`) :
+
+| Étape | Commit |
+|---|---|
+| E0 | `f224211` |
+| E1 | `28a6107` |
+| E2 | `ad1fa38` |
+| E3 | `88c0fad` |
+| E4 | `bef15c7` |
+| E5 | `874b50b` |
+| E6 | `a1b1fb7` |
+| E7 | `4fd0caa` |
+| E8 | `addffa3` |
+| E9 | `eef5f7b` |
+| E9bis | Non commencée |
+| E10 | Non commencée |
 
 ### 2.1 Commit, branche, working tree
 
@@ -334,16 +365,16 @@ un test d'intégration.
 | L2-AM-003 | P0 | `arn-messager.py:462` | **NEW** — exécution à l'import, nom de fichier non importable, `get_event_loop()` déprécié | cdc §13 (tests) | Garde `__main__` immédiate, puis package importable et `asyncio.run` | 2 |
 | L2-AM-004 | P1 | `Callbacks.invite:158`, `Callbacks.message:187` | **CONF** — MXID `@mautrix_admin:sans-nuage.fr` codé en dur | cdc §13 ; PF-AM §2 | Remplacer par `matrix.technical_accounts` | 2 |
 | L2-AM-005 | P1 | `Callbacks.invite:159-162,171`, `Callbacks.message:188-191` | **CONF** — domaine `:sans-nuage.fr` codé en dur (filtre et message FR) | cdc §13 | Remplacer par `matrix.allowed_domains` et un message i18n | 2 |
-| L2-AM-006 | P1 | `search_matrix_server:338-351`, `load_config:373-377` | **NEW** — résolveur DNS externe codé en dur `89.234.141.66`, découverte par SRV `_matrix._tcp` (qui désigne la fédération, pas l'API client), `except:` nus, appel DNS bloquant dans `main()` | cdc §12.1 ; RT-AM-041 (`homeserver_url` explicite) | Supprimer la découverte ; `matrix.homeserver_url` obligatoire ; retirer `dnspython` | 2 |
+| L2-AM-006 | P1 | `search_matrix_server:338-351`, `load_config:373-377` | **NEW** — résolveur DNS externe codé en dur `89.234.141.66`, découverte par SRV `_matrix._tcp` (qui désigne la fédération, pas l'API client), `except:` nus, appel DNS bloquant dans `main()` | cdc §12.1 ; RT-AM-041 (`homeserver_url` explicite) | Supprimer la découverte ; `matrix.homeserver_url` obligatoire (E6) ; retirer `dnspython` en E16, avec le script historique (D-08) | 2 |
 | L2-AM-007 | P1 | `invite:137`, `message:284,299,300` | **NEW** — préfixes `!wa`/`!sg` codés en dur malgré `command_prefix` ; `!wa reconnect` envoyé aussi dans les salons Signal | cdc §12.1 (`command_prefix` par réseau) | Constructeur de commandes par réseau (`networks.*.command_prefix`) | 2 |
 | L2-AM-008 | P0 | `invite:119`, `message:192` | **CONF** — autorisation par `event.sender.endswith(botuser)` : `@x:evilsans-nuage.fr` passe si `botusers = ["sans-nuage.fr"]` | cdc §13 (« parser les MXID ») | `parse_mxid()` puis comparaison exacte du nom de serveur à `allowed_domains` | 2 |
 | L2-AM-009 | P1 | `message:262-275` | **CONF + NEW** — regex `!am @?[^ ]+[:@]{domaine} *$` : seuls les points sont échappés ; `[^ ]+` accepte `:` (`@a:b:domaine`) ; `replace("!am ", "")` remplace toutes les occurrences ; conversion « e-mail » qui remplace tous les `@` | cdc §13 | Fonction `parse_mxid()` conforme à la grammaire Matrix, avec `re.escape` et un parsing en jetons ; forme `user@domaine` conservée avec parsing strict (A-05) | 2 |
 | L2-AM-010 | P2 | `load_config:379`, `search_matrix_server:339` | **NEW** — `split(':')[1]` : un nom de serveur avec port (`@bot:hote:8448`) donne `hote` | cdc §13 | Découpage sur le premier `:` via `parse_mxid()` | 2 |
-| L2-AM-011 | P2 | `invite:160`, `message:189` | **NEW + INT** — `re.match(puppet)` non ancré en fin, recompilé à chaque utilisateur et à chaque message ; clé `puppet` au lieu de `puppet_regex` ; motif historique `@whatsapp_[0-9]+` probablement obsolète (bridgev2 : `@whatsapp_lid-…`, cf. `upstream/testing`) | cdc §12.1 ; RT-AM-052 ; PF-AM-007 | Compiler une fois au chargement avec `re.fullmatch` ; valeur réelle validée au Lot 3 | 2 (mécanisme) / 3 (valeur) |
+| L2-AM-011 | P2 | `invite:160`, `message:189` | **NEW + INT** — `re.match(puppet)` non ancré en fin, recompilé à chaque utilisateur et à chaque message ; clé `puppet` au lieu de `puppet_regex` ; motif historique `@whatsapp_[0-9]+` probablement obsolète (bridgev2 : `@whatsapp_lid-…`, cf. `upstream/testing`) | cdc §12.1 ; RT-AM-052 ; PF-AM-007 | Compiler une fois au chargement (E6) ; appliquer `re.fullmatch` au localpart après `parse_mxid` et contrôle du domaine du bot du réseau (D-06, D-06-C, E11) ; valeur réelle validée au Lot 3 | 2 (mécanisme) / 3 (valeur) |
 | L2-AM-012 | P1 | `invite:138,173`, `message:206,212,214,216,285` | **CONF, compte corrigé** — **7** appels `time.sleep()` (le préflight en annonçait 4), jusqu'à 16 s de blocage de la boucle pour `!am whatsapp` | cdc §13 ; PF-AM-008 | Attentes `asyncio.sleep` exécutées par l'adaptateur ; délais en constantes nommées | 2 |
 | L2-AM-013 | P2 | `nio.AsyncClient.sync_forever` | **NEW + INT** — `matrix-nio` attend les callbacks séquentiellement pendant la synchronisation : même avec `asyncio.sleep`, un traitement long retarde les suivants | cdc §13 | Documenter ; ne pas paralléliser au Lot 2 ; remplacer les délais fixes par l'attente des réponses du bot de bridge au Lot 3 si PF-AM-007 le permet | 2 (doc) / 3 |
 | L2-AM-014 | P1 | `load_config:354-389` | **CONF** — seule `supervisor_botadmin` est validée ; `KeyError` différés (`whatsapp`, `signal`, `admins`, `bot_number`) ; fichier absent ignoré ; fichier vide → `AttributeError` ; `FullLoader` ; clés inconnues acceptées | cdc §13 ; RT-AM-018/019 | Chargeur strict (`yaml.safe_load`, dataclasses figées, erreurs agrégées, sortie non nulle) | 2 |
-| L2-AM-015 | P1 | Schéma de configuration | **NEW** — le schéma actuel (`supervisor_botadmin`, `server`, `botusers`, `bot_number`, `whatsapp.puppet`…) diffère du schéma du contrat §12 (`matrix.*`, `secrets.*`, `networks.*`, `claims.*`, `power_levels.*`, `postgresql.*`) ; `bot_name`, `lang`, `device_name` n'existent pas dans le contrat | RT-AM-014/015/017 | Adopter le schéma du contrat ; clés supplémentaires regroupées dans une section optionnelle `bot.*` (A-04) ; sections `claims`, `power_levels`, `postgresql` validées mais inutilisées | 2 |
+| L2-AM-015 | P1 | Schéma de configuration | **NEW** — le schéma actuel (`supervisor_botadmin`, `server`, `botusers`, `bot_number`, `whatsapp.puppet`…) diffère du schéma du contrat runtime §12 (`matrix.*`, `secrets.*`, `networks.*`, `claims.*`, `power_levels.*`, `postgresql.*`) ; `bot_name`, `lang`, `device_name` n'existent pas dans le contrat | RT-AM-014/015/017 | Adopter le schéma du contrat ; clés supplémentaires regroupées dans une section optionnelle `bot.*` (A-04) ; sections `claims`, `power_levels`, `postgresql` validées mais inutilisées | 2 |
 | L2-AM-016 | P0 | `ask_password:405-409` | **NEW** — le bot réécrit tout le fichier de configuration avec `access_token` et `device_id` en clair, sans écriture atomique ni permissions restreintes | RT-AM-022/024 ; PF-AM-010 (config immuable, session 0600 dans `/data/session/`) | `SessionStore` dédié : écriture atomique (fichier temporaire + `os.replace`), 0600/0700 ; configuration jamais écrite | 2 |
 | L2-AM-017 | P1 | `ask_password:391-403` | **CONF** — login interactif `getpass`, boucle infinie sans délai en cas d'échec | cdc §10, §11 ; RT-AM-020/044 | Login non interactif depuis `secrets.matrix_password_file`, une tentative, code de sortie non nul | 2 |
 | L2-AM-018 | P1 | `ask_password:403` | **INF partiel** — `logger.debug(resp)` n'est atteint que si `resp` n'est **pas** un `LoginResponse` (donc `LoginError`, sans token) ; le risque d'écrire un token dans les journaux ne vient pas de là mais du fichier de configuration (L2-AM-016) et du niveau DEBUG global (L2-AM-027) | cdc §13 ; RT-AM-025/066 ; PF-AM-009 | Supprimer quand même la journalisation d'objets bruts ; ne journaliser que `status_code`/`errcode` | 2 |
@@ -356,11 +387,11 @@ un test d'intégration.
 | L2-AM-025 | P1 | `requirements.txt` | **CONF + NEW** — `matrix-nio==0.20.1` ancien, `PyYAML==6.0` fragile, `wheel` inutile, `dnspython` à retirer, aucune version de Python déclarée, aucune dépendance de test | cdc §11, §13 | `pyproject.toml` ; dépendances épinglées (`matrix-nio` 0.25.x/0.26.x, `PyYAML>=6.0.1`) ; extras `test` ; version de Python selon A-06 | 2 |
 | L2-AM-026 | P2 | `main` | **NEW** — pas de gestion de `SIGTERM`, `client.close()` n'est jamais appelé | RT-AM-011 (TO_VALIDATE) | `asyncio.run` ; gestionnaire `SIGTERM`/`SIGINT` → arrêt de la synchronisation, fermeture du client, sortie 0 | 2 |
 | L2-AM-027 | P1 | `parse_args:323-326` | **NEW** — `basicConfig` au niveau racine : `-vv` active le DEBUG de `nio`/`aiohttp` (requêtes/réponses possibles) ; aucun format ; sans `-v`, niveau WARNING | cdc §13 ; RT-AM-063/064/066 | Configuration de logging dédiée : `nio`/`aiohttp` plafonnés à INFO ; filtre de rédaction (tokens `syt_…`, `Authorization`, clés `password`/`access_token`) | 2 |
-| L2-AM-028 | P2 | `parse_args:309-336` | **NEW** — `-u` dérive un chemin de configuration depuis le MXID ; chemin par défaut `config.yml` dans le répertoire courant | RT-AM-014 (`/data/config.yml`, PROPOSED) vs PF-AM-010 (`/config/config.yml`, CONFIRMED) | `--config` avec le chemin par défaut arbitré (A-03) ; retrait de `-u` | 2 |
-| L2-AM-029 | P1 | `main`, `load_config` | **NEW** — aucun code de sortie défini : une configuration invalide produit une trace Python (code 1 par accident) | RT-AM-013 (TO_VALIDATE) | Codes validés le 2026-11-06 (§10.4) : 0 arrêt normal, 1 erreur inattendue, 2 configuration invalide, 3 échec d'authentification ; à reporter dans le contrat avant E6 | 2 |
+| L2-AM-028 | P2 | `parse_args:309-336` | **NEW** — `-u` dérive un chemin de configuration depuis le MXID ; chemin par défaut `config.yml` dans le répertoire courant | RT-AM-014 (`/data/config.yml`, PROPOSED à la rédaction) vs PF-AM-010 (`/config/config.yml`, CONFIRMED) — écart documentaire résolu le 2026-11-15 : RT-AM-014 `CONFIRMED` sur `/config/config.yml` | `--config` avec le chemin par défaut arbitré (A-03, `/config/config.yml`) ; retrait de `-u` (E14) | 2 |
+| L2-AM-029 | P1 | `main`, `load_config` | **NEW** — aucun code de sortie défini : une configuration invalide produit une trace Python (code 1 par accident) | RT-AM-013 (TO_VALIDATE) | Codes validés le 2026-11-06 (§10.4) : 0 arrêt normal, 1 erreur inattendue, 2 configuration invalide, 3 échec d'authentification ; reportés dans le contrat (RT-AM-013) le 2026-11-15 | 2 |
 | L2-AM-030 | P2 | Commandes Mautrix (§3.6) | **CONF + INT** — les commandes `create`, `invite-link`, `delete-portal`, `unbridge`, `ping`, `sync` et `set-pl` existent bien (déclenchées par un humain) ; `upstream/testing` utilise `create-group`, `sync-portal` et `sync group`, signe d'une évolution des bridges ; le rôle déploie `dock.mau.dev/mautrix/{whatsapp,signal}:latest` | PF-AM-007 ; RT-AM-055 | Centraliser les chaînes sans les modifier ; compatibilité vérifiée avant le Lot 3 | 2 (centralisation) / 3 (validation) |
 | L2-AM-031 | P2 | `message:261-300` | **NEW** — `!am <mxid>` est accessible à **tout** expéditeur du salon, puppets WhatsApp/Signal compris (c'est le parcours historique `ask_portal_admin`) : un correspondant externe peut faire inviter n'importe quel MXID d'un domaine autorisé avec le niveau 100 | cdc §4 (remplacé par identifiant + code), §7.1 (niveau 50) | Caractériser tel quel au Lot 2 ; remplacement au Lot 3 (A-02) | 3 |
-| L2-AM-032 | P1 | `message:299-300` | **CONF** — promotion du propriétaire à 100 via `set-pl` | cdc §7.1 ; PF-AM §2 (BLOQUANT Lot 3) | Paramétrer le niveau (`power_levels`) sans en changer la valeur au Lot 2 ; passage à 50 au Lot 3 | 3 |
+| L2-AM-032 | P1 | `message:299-300` | **CONF** — promotion du propriétaire à 100 via `set-pl` | cdc §7.1 ; PF-AM §2 (BLOQUANT Lot 3) | D-01 : `power_levels.owner` (50) validé en E6 mais **non utilisé** au Lot 2 ; promotion historique à 100 conservée par une constante nommée (E10) ; passage à 50 dans le parcours de revendication du Lot 3 | 3 |
 | L2-AM-033 | P2 | `message:194-199`, `:253-255` | **NEW** — `!am reset` n'exige pas `allowed` et vise toujours WhatsApp ; le relais `!wa`/`!sg` des `admins` lève `KeyError` si `admins` est absent | cdc §7.2 | Caractériser ; `admins` par défaut `[]` ; le sort des commandes historiques relève de A-02 | 2 |
 | L2-AM-034 | P3 | `invite:171`, `TRANSLATIONS` | **NEW** — message français codé en dur hors i18n, mentionnant `@sans-nuage.fr` | cdc §13 | Nouvelle clé de traduction paramétrée | 2 |
 | L2-AM-035 | P2 | `README.md` | **NEW** — installation systemd, login interactif, `sans-nuage.fr` | cdc §10 (documentation de session) | Réécriture minimale et `docs/CONFIGURATION.md` + `docs/SESSION.md` | 2 (doc) / 4 (conteneur) |
@@ -421,10 +452,17 @@ arn-messager.py      supprimé en fin de lot, sans shim (A-07)
   (expéditeur, corps, `state_key`) et la configuration, puis renvoie une liste
   ordonnée d'`Action`. Il n'importe pas `nio`. Les délais de bridge y sont des
   `Wait(seconds)` explicites, ce qui permet de vérifier la séquence sans
-  attendre.
+  attendre. Il contrôle l'activation des réseaux (`networks.*.enabled`)
+  **avant** de produire les actions correspondantes : aucune action destinée
+  à un bridge désactivé (§10.7, ARB-E10-01 à ARB-E10-03).
+- **`mautrix.py`** construit les chaînes de commandes à partir de la
+  configuration d'un réseau, sans décider de leur autorisation ni de leur
+  exécution (E9).
 - **`matrix_gateway.py`** exécute les actions dans l'ordre : `Wait` devient
   `asyncio.sleep`, et chaque réponse `nio` est contrôlée. Une erreur
-  interrompt la séquence et est journalisée sans secret.
+  interrompt la séquence et est journalisée sans secret. Les commandes
+  éventuellement produites lors de la gestion des erreurs sont soumises aux
+  mêmes contraintes d'activation (§10.7.3).
 - **`auth.py`** implémente exactement RT-AM-044 : session valide (vérifiée par
   `whoami`) → token réutilisé et mot de passe jamais lu ; session absente →
   login avec le fichier secret puis écriture atomique ; token invalide en
@@ -532,7 +570,8 @@ l'étape précédente passent.
   depuis `pyproject.toml`) et A-10 (`uv.lock` versionné).
 - **Modifications** : `matrix-nio` 0.25.x/0.26.x sans `[e2e]`,
   `PyYAML>=6.0.1,<7`, retrait de `python-olm` et `wheel` ; `dnspython`
-  conservé jusqu'à E6.
+  conservé tant que le script historique en dépend, retrait en E16 (D-08,
+  2026-11-15 ; initialement prévu en E6).
 - **Tests** : les tests de caractérisation doivent rester verts ; test
   d'import de `nio` et des classes utilisées (`AsyncClient`, `LoginResponse`,
   `RoomMessageText`, `InviteMemberEvent`, `JoinError`, `RoomInviteError`,
@@ -585,24 +624,81 @@ l'étape précédente passent.
 - **Objectif** : L2-AM-006, 014, 015, 028 (partie chemin).
 - **Fichiers** : `config.py`, `config.example.yml`,
   `tests/unit/test_config.py`, `tests/fixtures/*.yml`.
+- **Référence normative** : schéma et règles du contrat runtime §3.1
+  (arbitrages D-01 à D-13, §10.6). Le plan ne les duplique pas.
 - **Modifications** : `yaml.safe_load` ; dataclasses figées `MatrixConfig`,
   `SecretsConfig`, `NetworkConfig`, `ClaimsConfig`, `PowerLevelsConfig`,
-  `PostgresConfig`, `Config` ; toutes les erreurs agrégées dans une seule
-  `ConfigError` ; clés inconnues refusées (A-08) ; au moins un réseau activé ;
-  `puppet_regex` compilé avec `re.fullmatch` ; cohérence
-  `power_levels.owner < power_levels.technical`,
-  `claims.max_* ≥ 1`, TTL > 0 ; chemins des fichiers secrets vérifiés
-  (existence, lisibilité) **sans lire leur contenu** au chargement ;
-  suppression de la découverte DNS et de `dnspython`.
+  `PostgresConfig`, `BotConfig`, `Config` ; toutes les erreurs agrégées dans
+  une seule `ConfigError` ; en particulier :
+  - `runtime_contract_version` obligatoire, égal à l'entier `1` (D-03) ;
+  - clés inconnues refusées à tous les niveaux (A-08) ; `null` refusé pour
+    une clé facultative présente ; booléens refusés comme entiers ;
+  - `matrix.mxid`, `admins`, `technical_accounts`, `networks.*.bot` par
+    `parse_mxid` ; `allowed_domains` non vide, entrées validées par les
+    règles d'E5 (D-13) ;
+  - `matrix.homeserver_url` : `http` ou `https` explicite, hôte et port
+    valides, sans identifiants, requête ni fragment ; aucune connexion
+    (D-07) ;
+  - `networks` : clés `whatsapp`/`signal`, au moins un réseau activé, seul
+    `enabled` exigé pour un réseau désactivé, `shared_number` vide admis
+    (D-05) ; `networks.*.bot` validé par `parse_mxid` et `puppet_regex`
+    **compilé** seulement — sans accès réseau, sans interroger les bridges,
+    sans tester l'existence de puppets ; la reconnaissance des ghost puppets
+    relève d'E11 (D-06, D-06-C) ;
+  - `claims` : entiers ≥ 1, TTL > 0, aucune borne maximale ;
+    `identifier_alphabet` facultatif, défaut cdc §4.2, caractères ASCII
+    distincts, au moins 2 (D-04) ;
+  - `power_levels.owner < power_levels.technical` (D-01) : règle générale,
+    50 et 100 étant les valeurs de la configuration de référence et non des
+    valeurs imposées ; `owner` n'est pas utilisé au Lot 2 ;
+  - `postgresql.sslmode` dans la liste libpq (§3.1 du contrat) ;
+  - `bot.*` facultatif : `display_name` et `device_name` par défaut
+    `ARN-Messager`, `lang` par défaut `en_US`, valeurs admises `en_US` et
+    `fr_FR` (D-09 à D-11) ;
+  - chemins `secrets.*` : syntaxe seulement (absolus, non vides), **ni
+    existence ni lisibilité vérifiées** (D-02) ;
+  - messages d'erreur : chemin YAML et contrainte attendue, jamais la valeur
+    fournie ; les exceptions du parseur YAML sont converties sans reprendre
+    leur texte (D-13) ;
+  - aucune découverte DNS dans le nouveau code ; `dnspython` reste installé
+    pour le script historique jusqu'à E16 (D-08).
+- **Hors E6** : profil Matrix (`display_name`), traductions, session et
+  `device_id` (E13), reconnaissance des puppets (E11), usage de
+  `power_levels.owner` (Lot 3).
 - **Tests** : configuration valide minimale, configuration complète du
-  contrat §12, chacune des erreurs, fichier absent, fichier vide, YAML
-  invalide, clé inconnue, aucun réseau activé. Le message d'erreur ne contient
-  jamais le contenu d'un fichier secret.
-- **Validation** : l'exemple du contrat §12 se charge sans erreur.
-- **Prérequis** : contrat runtime harmonisé et validé par le propriétaire
-  (§10.5) ; valeurs par défaut de `bot.*` documentées (A-04).
+  contrat runtime §12, valeurs par défaut de `bot.*` et
+  `identifier_alphabet`, chacune des erreurs du §3.1 (dont
+  `runtime_contract_version` absente, autre valeur, de type booléen ou
+  chaîne ; `allowed_domains: []` ; réseau inconnu ; `null` sur une clé
+  facultative ; URL avec identifiants, requête ou fragment), fichier absent,
+  fichier vide, YAML invalide, clé inconnue, aucun réseau activé ; un chemin
+  de secret inexistant est **accepté** au chargement. Niveaux de pouvoir :
+  50/100 accepté, autre couple respectant `owner < technical` accepté,
+  `owner == technical` et `owner > technical` refusés. Réseaux (D-05),
+  cas déterministes :
+
+  | Cas | Attendu |
+  |---|---|
+  | Réseau activé, tous les champs obligatoires valides | Accepté |
+  | Réseau activé sans `bot`, `command_prefix` ou `puppet_regex` | Refusé (chemin YAML du champ manquant) |
+  | Réseau désactivé avec seulement `enabled: false` | Accepté |
+  | Réseau désactivé avec des champs présents et valides | Accepté |
+  | Réseau désactivé avec un champ présent mais invalide (MXID, regex, type) | Refusé |
+  | `shared_number: ""` | Accepté |
+  | `shared_number` absent | Accepté, sans valeur par défaut normative (représentation interne : détail d'implémentation d'E6) |
+  | Tous les réseaux désactivés | Refusé |
+  | Réseau inconnu (par exemple `telegram`) | Refusé |
+  | `enabled` absent ou non booléen | Refusé |
+
+  Les messages d'erreur ne contiennent ni les valeurs fournies ni le contenu
+  d'un secret, y compris pour une clé inconnue portant une valeur sensible.
+- **Validation** : l'exemple du contrat runtime §12 se charge sans erreur,
+  sans qu'aucun fichier secret n'existe.
+- **Prérequis** : contrat runtime harmonisé le 2026-11-15 (§10.5),
+  **sous réserve de la revue du propriétaire** ; valeurs par défaut de
+  `bot.*` documentées (D-09 à D-11).
 - **Risques** : écart entre le schéma retenu et le template Ansible du Lot 5,
-  couvert par A-04 et l'harmonisation préalable du contrat.
+  couvert par les règles de génération du contrat runtime §13.
 - **Dépendances** : E5.
 - **Commit** : C6.
 
@@ -645,23 +741,115 @@ l'étape précédente passent.
   personnalisés.
 - **Commit** : C9.
 
-### E10 — Extraction des décisions (iso-fonctionnelle)
+### E9bis — Durcissement de la validation des préfixes
 
-- **Objectif** : L2-AM-022, 004, 005, 036.
+- **Objectif** : appliquer ARB-E10-08 (§10.7) ; empêcher les ambiguïtés de
+  reconnaissance des commandes avant l'extraction des décisions ; résoudre le
+  point de vigilance E9-A01 (audit indépendant d'E9) dans le périmètre des
+  nouvelles contraintes validées.
+- **Fichiers** : `src/arn_messager/config.py`,
+  `tests/unit/test_config_loader.py`. Tout autre fichier nécessite une
+  justification et une validation humaine préalables.
+- **Modifications** : extension explicite des règles de validation d'E6 pour
+  tout `networks.<réseau>.command_prefix` **renseigné** :
+  1. chaîne non vide ;
+  2. aucun caractère d'espacement (définition proposée : tout caractère pour
+     lequel `str.isspace()` est vrai, Unicode compris) ;
+  3. préfixes distincts entre les réseaux ;
+  4. unicité appliquée aussi aux réseaux désactivés dont le préfixe est
+     renseigné ;
+  5. préfixe `!am` réservé à ARN-Messager ;
+  6. comparaison sensible à la casse ;
+  7. un réseau désactivé peut toujours omettre son préfixe (D-05) ;
+  8. aucune normalisation, correction automatique ni priorité entre réseaux ;
+  9. aucune obligation de commencer par `!`.
+
+  Erreurs agrégées dans `ConfigError` et messages sans valeur fournie (D-13)
+  conservés ; autres règles d'E6 inchangées. `BridgeCommands` (E9) n'est pas
+  modifié : la construction des commandes et leur autorisation restent deux
+  responsabilités distinctes.
+- **Tests** (deux réseaux activés et configurations monoréseau) :
+
+  | Configuration | Résultat |
+  |---|---|
+  | `!wa` et `!sg` | Acceptée |
+  | Deux préfixes identiques, réseaux activés | Rejetée |
+  | Deux préfixes identiques, un réseau désactivé | Rejetée |
+  | Réseau désactivé sans préfixe | Acceptée |
+  | `!wa` et `!wa2` | Acceptée |
+  | Préfixe contenant un espace | Rejetée |
+  | Préfixe contenant une tabulation | Rejetée |
+  | Préfixe contenant un saut de ligne | Rejetée |
+  | Préfixe contenant un autre caractère d'espacement | Rejetée |
+  | Préfixe constitué uniquement d'espacements | Rejetée |
+  | Préfixe `!am` | Rejetée |
+  | Préfixes distincts uniquement par la casse | Acceptée |
+  | Préfixe valide ne commençant pas par `!` | Acceptée |
+
+  Tests historiques et tests E9 de construction des commandes conservés
+  (les tests E9 construisent `NetworkConfig` directement, sans passer par le
+  chargeur : ils ne sont pas concernés).
+- **Validation** : suites complètes sous Python 3.12 et 3.14 avec `-W error` ;
+  couverture intégrale des nouvelles branches de validation ; aucune
+  régression sur les configurations précédemment valides non concernées par
+  ARB-E10-08 ; aucune modification des dépendances ; audit indépendant avant
+  commit humain.
+- **Dépendances** : E6, E9.
+- **Commit** : C9bis.
+
+### E10 — Extraction des décisions (iso-fonctionnelle, avec exceptions arbitrées)
+
+- **Objectif** : L2-AM-022, 004, 005, 036 ; application des arbitrages
+  ARB-E10-01 à ARB-E10-07 (§10.7) pour les configurations où un seul réseau
+  est activé (ARB-E10-08 est appliqué au chargement, en E9bis).
+- **Périmètre** : extraction iso-fonctionnelle pour la configuration de
+  référence (WhatsApp et Signal activés) ; exceptions **uniquement** celles
+  du §10.7 pour les configurations monoréseau. Les quatre cas initialement
+  ouverts au §10.7.9 sont tranchés (ARB-E10-04 à ARB-E10-07) ; les points
+  résiduels R-01 et R-02 (§10.7.9) doivent être arbitrés avant
+  l'implémentation des chemins concernés.
 - **Fichiers** : `actions.py`, `decisions.py`, `tests/unit/test_decisions.py`
-  (portage des scénarios de `tests/legacy/` sur des fonctions pures).
+  (portage des scénarios de `tests/legacy/` sur des fonctions pures) ;
+  `src/arn_messager/i18n.py` et `tests/unit/test_i18n_translator.py`,
+  **strictement** pour introduire et tester le message de refus d'un bridge
+  désactivé (clé proposée `bridge_disabled`, §10.7.5) ; l'adaptation ciblée
+  du test existant `test_catalog_keys` (qui énumère les clés ajoutées au
+  catalogue historique) est explicitement autorisée pour inclure cette clé
+  (DOC-E10-04), sans autre modification des tests d'E8.
 - **Modifications** : `on_invite()` et `on_message()` reproduisent exactement
-  la séquence de `Callbacks.invite`/`message`, y compris `reconnect` et les
-  `Wait`, avec `technical_accounts` et `allowed_domains` à la place des
-  valeurs en dur. Les défauts `legacy_defect` sont **conservés** dans ce
-  commit.
+  la séquence de `Callbacks.invite`/`message` pour la configuration de
+  référence, y compris `reconnect` et les `Wait`, avec `technical_accounts` et
+  `allowed_domains` à la place des valeurs en dur ; chaînes de commandes
+  construites par `BridgeCommands` (E9) et délais par ses constantes
+  `LEGACY_DELAY_*`. Les défauts `legacy_defect` sont **conservés** dans ce
+  commit. La promotion historique au niveau 100 (`set-pl … 100`) passe par
+  une constante nommée propre au comportement legacy ; elle n'utilise pas
+  `power_levels.owner` (D-01). L'activation de chaque réseau est contrôlée
+  avant la production des actions (§10.7.3) : opérations automatiques vers un
+  bridge désactivé ignorées avec leur délai exclusif (ARB-E10-01, ARB-E10-03),
+  demandes explicites autorisées refusées par un message internationalisé
+  (ARB-E10-02), aucune redirection entre réseaux, aucun `BridgeCommands`
+  instancié pour un réseau désactivé. Erreur d'invitation : aucun message
+  dans le salon lorsque WhatsApp est désactivé, erreur journalisée selon E7
+  (ARB-E10-04) ; commandes techniques des admins reconnues par les seuls
+  préfixes configurés suivis d'un espace, sur la chaîne déjà traitée par
+  `strip()` (ARB-E10-05) ; invitations par un compte de bridge désactivé
+  selon le chemin historique, commandes vers le bridge désactivé et délais
+  exclusifs retirés (ARB-E10-06) ; messages d'aide historiques inchangés
+  (ARB-E10-07). Fonctions pures, sans dépendance à `nio`.
 - **Tests** : chaque scénario de caractérisation a son équivalent pur ; les
-  deux suites passent.
-- **Validation** : le diff des séquences attendues entre `legacy` et `unit`
-  est vide.
+  deux suites passent. Tests monoréseau du §10.7.8 (WhatsApp seul, Signal
+  seul, réseau désactivé avec ou sans champs facultatifs). Les tests
+  historiques de `tests/legacy/` restent inchangés.
+- **Validation** : aucune différence non autorisée entre les séquences
+  attendues de `legacy` et `unit` : diff vide pour la configuration de
+  référence ; pour les configurations monoréseau, seules les différences
+  autorisées par le §10.7, chacune documentée et couverte par un test.
 - **Risques** : glissement de comportement pendant l'extraction, couvert par
-  la double suite.
-- **Dépendances** : E6, E8, E9.
+  la double suite ; extension non autorisée des exceptions monoréseau,
+  couverte par le §10.7.7.
+- **Dépendances** : E6, E8, E9, **E9bis (obligatoire)** ; arbitrage des
+  points résiduels R-01 et R-02 (§10.7.9) pour les chemins concernés.
 - **Commit** : C10.
 
 ### E11 — Corrections de sécurité du parsing et de l'autorisation
@@ -669,11 +857,35 @@ l'étape précédente passent.
 - **Objectif** : L2-AM-008, 009, 010, 011, 033 (partie `KeyError`).
 - **Fichiers** : `decisions.py`, tests.
 - **Modifications** : utilisation de `parse_mxid`/`is_allowed` partout ;
-  puppets par `fullmatch` ; `admins` vide par défaut. **Aucune** modification
-  des règles métier (qui peut faire quoi) en dehors de la correction du
-  suffixe.
+  `admins` vide par défaut. Reconnaissance des ghost puppets selon D-06-C
+  (contrat runtime §3.1) : pour un réseau activé, candidat valide selon
+  `parse_mxid`, MXID du bot du réseau valide, nom de serveur du candidat égal
+  à celui du bot (règles d'E5), et `re.fullmatch(puppet_regex, localpart)` ;
+  `matrix.allowed_domains` n'est jamais utilisé pour cette reconnaissance.
+  **Aucune** modification des règles métier (qui peut faire quoi) en dehors
+  de la correction du suffixe et de la reconnaissance des puppets.
 - **Tests** : inversion explicite des tests `legacy_defect` concernés
-  (message de commit listant chaque test inversé).
+  (message de commit listant chaque test inversé) ; tests positifs et
+  négatifs de reconnaissance des ghost puppets, avec les regex de référence
+  `whatsapp_.+` et `signal_.+` et les domaines observés sur le déploiement
+  actuel :
+
+  | Cas | Résultat attendu |
+  |---|---|
+  | `@whatsapp_123:matrix-bridges.lavallee.tech`, réseau WhatsApp | Reconnu |
+  | `@signal_123:matrix-bridges.lavallee.tech`, réseau Signal | Reconnu |
+  | `@whatsapp_123:matrix-users.lavallee.tech` | Rejeté (domaine différent de celui du bot) |
+  | `@signal_123:matrix-users.lavallee.tech` | Rejeté |
+  | `@whatsappbot:matrix-bridges.lavallee.tech` | Non reconnu comme ghost puppet (localpart hors regex) |
+  | `@signalbot:matrix-bridges.lavallee.tech` | Non reconnu comme ghost puppet |
+  | `@whatsapp_:matrix-bridges.lavallee.tech` | Rejeté (`whatsapp_.+` exige au moins un caractère) |
+  | MXID malformé (par exemple `whatsapp_123:matrix-bridges.lavallee.tech` sans `@`) | Rejeté |
+  | `@whatsapp_123:matrix-bridges.lavallee.tech` examiné pour le réseau Signal | Rejeté |
+  | Puppet sur un domaine différent de celui du bot configuré (par exemple bot sur `matrix-bridges.lavallee.tech`, candidat `@whatsapp_123:autre.example.org`) | Rejeté |
+
+- **Intégration** : l'invariant « bot et ghost puppets sur le même
+  domaine » est vérifié sur le déploiement testé (préflight, exigences
+  D-06-C ; §7.7).
 - **Limites de `mxid.py` à réexaminer avant de le brancher** (relevées en
   E5, 2026-11-14) :
   - les localparts historiques contenant des majuscules (autorisés par la
@@ -694,10 +906,17 @@ l'étape précédente passent.
   `asyncio.sleep` ; contrôle de chaque réponse (`JoinError`,
   `RoomInviteError`, `RoomSendError`, `RoomLeaveError`…) ; arrêt de la
   séquence sur erreur, avec message de bridge préfixé comme dans l'existant
-  (pour ne pas le relayer côté WhatsApp) ; `join` avec 3 essais espacés.
+  (pour ne pas le relayer côté WhatsApp) ; `join` avec 3 essais espacés. La
+  gestion des erreurs ne produit **jamais** de commande destinée à un bridge
+  désactivé (§10.7.3). Erreur historiquement préfixée par le préfixe
+  WhatsApp lorsque WhatsApp est désactivé : aucun message dans le salon,
+  ni préfixé ni non préfixé, aucune redirection vers Signal, erreur
+  journalisée selon E7 (ARB-E10-04) ; l'absence de retour utilisateur est
+  une limite UX acceptée pour le Lot 2.
 - **Tests** : `AsyncMock` ; `asyncio.sleep` patché pour vérifier les durées ;
   test garde-fou qui échoue si `time.sleep` est importé dans le package
-  (analyse AST de `src/`).
+  (analyse AST de `src/`) ; erreurs d'exécution avec un réseau désactivé :
+  aucune commande vers ce bridge.
 - **Validation** : `grep -rn "time.sleep\|from time import sleep" src/` est
   vide.
 - **Commit** : C12.
@@ -713,12 +932,18 @@ l'étape précédente passent.
   permissions à la lecture (avertissement si trop ouvertes) ; `auth.py` :
   `whoami` pour valider une session, login par fichier secret (contenu retiré
   des espaces de fin, jamais journalisé), une seule réauthentification,
-  `AuthError` → code 3 ; `device_name` stable (configuration ou valeur fixe,
-  plus de hasard à chaque démarrage).
+  `AuthError` → code 3 ; `device_name` stable (`bot.device_name`, défaut
+  `ARN-Messager`, D-11), distinct du `device_id` attribué par le homeserver
+  et conservé dans la session ; le fichier de mot de passe n'est ouvert que
+  lorsqu'une authentification est nécessaire, son absence ou son
+  illisibilité étant alors un échec d'authentification (D-02, RT-AM-020).
 - **Tests** : session absente, valide, invalide avec réauthentification
   réussie, réauthentification échouée (code 3, aucun secret dans les
-  journaux), fichier corrompu, permissions ; le fichier de configuration
-  n'est jamais ouvert en écriture (vérification par mock de `open`).
+  journaux), fichier corrompu, permissions ; session valide avec fichier de
+  mot de passe absent ou illisible → démarrage sans erreur et sans lecture ;
+  session absente avec fichier absent ou illisible → code 3 ; le fichier de
+  configuration n'est jamais ouvert en écriture (vérification par mock de
+  `open`).
 - **Risques** : gestion du token révoqué pendant `sync_forever` (voir
   L2-AM-021 et I-3) ; détection du `M_UNKNOWN_TOKEN` à confirmer contre
   `nio` 0.25+.
@@ -761,7 +986,10 @@ l'étape précédente passent.
   `tests/legacy/` et de `arn-messager_domain.tld.yml` ; `README.md`,
   `docs/CONFIGURATION.md`, `docs/SESSION.md` (création du compte, premier
   login, révocation et renouvellement, perte du volume : cdc §10,
-  RT-AM-030).
+  RT-AM-030) ; retrait de `dnspython` de `pyproject.toml`, puis
+  `uv lock` et export de `requirements.txt` (D-08), après vérification
+  qu'aucun import `dns` ne subsiste (`grep -rn "import dns" src/ tests/`
+  vide).
 - **Tests** : la suite `unit/async/security` reste verte ; les scénarios
   historiques y sont couverts (table de correspondance dans le message de
   commit).
@@ -775,7 +1003,7 @@ l'étape précédente passent.
 - **Validation** : pipeline vert sur la branche `lot-2-refactorisation`.
 - **Commit** : C17.
 
-**Total : 18 étapes (E0 à E17), dont 17 donnent lieu à un commit.**
+**Total : 19 étapes (E0 à E17 et E9bis), dont 18 donnent lieu à un commit.**
 
 ---
 
@@ -820,12 +1048,29 @@ client est un `AsyncMock` et `sleep` est patché.
 fonctions pures ou des E/S locales dans `tmp_path`. `decisions` rejoue les
 scénarios C-01 à C-23 sous forme de listes d'`Action`.
 
+`decisions` couvre aussi, en E10, les configurations monoréseau et les
+arbitrages du §10.7 (liste du §10.7.8) : WhatsApp seul et Signal seul ;
+réseau désactivé avec seulement `enabled: false` ou avec des champs
+facultatifs ; absence de commande et de délai exclusif vers un bridge
+désactivé ; conservation des actions et délais indépendants et de leur
+ordre ; refus internationalisé des demandes explicites autorisées, sans
+autre effet de bord ; absence de redirection entre réseaux ; règles
+historiques d'autorisation inchangées ; erreur d'invitation sans message
+lorsque WhatsApp est désactivé (ARB-E10-04) ; relais des commandes
+techniques par préfixe configuré, refus pour un réseau désactivé dont le
+préfixe est renseigné, non-reconnaissance sans préfixe (ARB-E10-05) ;
+invitations par un compte de bridge désactivé, MXID renseigné ou non
+(ARB-E10-06) ; messages d'aide historiques inchangés (ARB-E10-07). `i18n`
+couvre les traductions française et anglaise du message de refus.
+
 ### 7.3 Tests asynchrones
 
 Avec `pytest-asyncio` et `AsyncMock` de `nio.AsyncClient` :
 
 - `matrix_gateway` : ordre d'exécution, `asyncio.sleep` appelé avec les bonnes
-  durées, arrêt sur chaque type d'erreur ;
+  durées, arrêt sur chaque type d'erreur ; avec un réseau désactivé, aucune
+  commande produite vers ce bridge pendant la gestion des erreurs (§10.7,
+  E12) ;
 - `auth` : les quatre branches de RT-AM-044 ;
 - `bot` : filtre de démarrage, arrêt sur signal, mise à jour de l'état de
   synchronisation ;
@@ -833,11 +1078,17 @@ Avec `pytest-asyncio` et `AsyncMock` de `nio.AsyncClient` :
 
 ### 7.4 Tests de configuration
 
-Pour chaque champ obligatoire du mapping du contrat §13 : absence → erreur
-nommée. S'y ajoutent les types, les bornes (TTL, compteurs), la cohérence des
-niveaux 50/100, au moins un réseau activé, le regex invalide, la clé inconnue,
-le fichier secret absent ou illisible, et le chargement de l'exemple exact du
-contrat §12.
+Pour chaque champ obligatoire du schéma du contrat runtime §3.1 : absence →
+erreur nommée. S'y ajoutent les types (booléen refusé comme entier), les
+bornes (TTL > 0, compteurs ≥ 1), `owner < technical`, au moins un réseau
+activé, réseau inconnu, le regex invalide, la clé inconnue, `null` sur une
+clé facultative, `runtime_contract_version`, `allowed_domains` vide, l'URL
+du homeserver (schéma, identifiants, requête, fragment), `sslmode`,
+`identifier_alphabet`, les valeurs par défaut de `bot.*`, et le chargement
+de l'exemple exact du contrat runtime §12. Un chemin de secret inexistant
+est accepté au chargement (D-02) ; le cas du fichier secret absent ou
+illisible est testé en E13. En E9bis : contraintes ARB-E10-08 sur
+`command_prefix` (table de l'étape E9bis).
 
 ### 7.5 Tests de sécurité et de non-divulgation
 
@@ -845,7 +1096,8 @@ contrat §12.
   `syt_FAUX_TOKEN_TEST`) ne doivent apparaître dans **aucun** enregistrement
   de log capturé, sur toute la suite.
 - Les messages de `ConfigError` et `AuthError` ne contiennent pas le contenu
-  des fichiers secrets.
+  des fichiers secrets ; ceux de `ConfigError` ne reprennent aucune valeur
+  fournie ni le texte des exceptions du parseur YAML (D-13).
 - `repr()`/`str()` des dataclasses de configuration et de session masquent le
   token.
 - `session.json` est créé en 0600 dans un répertoire 0700, et l'écriture est
@@ -863,7 +1115,7 @@ les serveurs de staging ou de production sans accord explicite.
 | ID | Protocole | Critère |
 |---|---|---|
 | I-1 | Démarrer le bot avec un fichier de mot de passe et un `/data/session` vide | Login réussi, `session.json` en 0600, aucun secret dans stdout/stderr |
-| I-2 | Redémarrer | Token réutilisé, fichier de mot de passe non lu (retirer ses droits de lecture pour le prouver) |
+| I-2 | Redémarrer | Token réutilisé, fichier de mot de passe non lu (retirer ses droits de lecture pour le prouver ; possible car E6 ne vérifie pas les secrets au chargement, D-02) |
 | I-3 | Révoquer le token par l'API d'administration pendant l'exécution | Une seule réauthentification ; synchronisation reprise ; puis, avec un mauvais mot de passe : sortie avec le code 3 |
 | I-4 | Envoyer `!am …` dans un salon, arrêter le bot, le redémarrer | La commande n'est pas rejouée (L2-AM-021) |
 | I-5 | Inviter le bot par un compte autorisé, puis par un compte non autorisé | Comportements C-05 et C-01 |
@@ -883,7 +1135,10 @@ doivent d'abord être épinglées (le rôle utilise `tag: latest`) :
 1. Nom et syntaxe actuels de chaque commande : `set-relay`, `create` ou
    `create-group`, `invite-link`, `delete-portal`, `unbridge`, `ping`, `sync`
    ou `sync-portal`, `set-pl`, `reconnect`.
-2. Format réel des puppets WhatsApp et Signal (`puppet_regex`).
+2. Format réel des puppets WhatsApp et Signal (`puppet_regex`, appliquée au
+   localpart) et invariant de domaine D-06-C : domaine du bot, domaine des
+   ghost puppets, `homeserver.domain`, `appservice.username_template`,
+   namespaces de `registration.yaml`.
 3. Création et exposition du salon-portail quand un correspondant contacte le
    numéro partagé ; invitation d'ARN-Messager dans ce salon.
 4. Possibilité de déclencher `delete-portal`/`unbridge` sans action humaine
@@ -909,20 +1164,21 @@ humain.
 | C3 | `test: characterize legacy bot behaviour at 8705fa8` | `tests/conftest.py` (faux objets `matrix-nio`), `tests/legacy/*` (C-01 à C-25) | Suite `legacy` complète |
 | C4 | `build: pin runtime dependencies and drop E2EE extras` | `pyproject.toml`, `requirements.txt` | `legacy` + test d'import `nio` |
 | C5 | `feat(mxid): add structured Matrix ID parsing` | `src/arn_messager/__init__.py`, `mxid.py`, `tests/unit/test_mxid.py` | `legacy` + `unit/test_mxid` |
-| C6 | `feat(config): strict config loader aligned with runtime contract` | `config.py`, `config.example.yml`, tests et fixtures ; retrait de `dnspython` | `legacy` + `unit` |
+| C6 | `feat(config): strict config loader aligned with runtime contract` | `config.py`, `config.example.yml`, tests et fixtures (`dnspython` conservé jusqu'à C16, D-08) | `legacy` + `unit` |
 | C7 | `feat(logs): logging setup with secret redaction` | `logs.py`, `tests/security/test_logging.py` | `legacy` + `unit` + `security` |
 | C8 | `refactor(i18n): stateless translator` | `i18n.py`, tests | idem |
 | C9 | `refactor(mautrix): centralize bridge command strings per network` | `mautrix.py`, tests | idem |
-| C10 | `refactor: extract pure decision functions from callbacks` | `actions.py`, `decisions.py`, `tests/unit/test_decisions.py` | `legacy` + `unit` : séquences identiques |
+| C9bis | `feat(config): rejeter les préfixes de commande ambigus (E9bis)` | `src/arn_messager/config.py`, `tests/unit/test_config_loader.py` ; ARB-E10-08 | Toutes les suites ; table de tests E9bis |
+| C10 | `refactor: extract pure decision functions from callbacks` | `actions.py`, `decisions.py`, `tests/unit/test_decisions.py` ; `i18n.py` et `tests/unit/test_i18n_translator.py` limités au message de refus d'un bridge désactivé ; arbitrages ARB-E10-01 à ARB-E10-07 (§10.7) | Configuration de référence : `legacy` + `unit`, séquences identiques ; configurations monoréseau : seules les différences autorisées par le §10.7 (ARB-E10-01 à ARB-E10-07), testées ; prérequis : C9bis |
 | C11 | `fix: parse MXIDs and domains instead of suffix matching` | `decisions.py`, inversion des tests `legacy_defect` concernés (liste dans le corps du message) | `unit` + `security` ; `legacy` adapté |
 | C12 | `refactor: async Matrix gateway without blocking sleeps` | `matrix_gateway.py`, `tests/async/test_gateway.py`, garde-fou AST | Toutes les suites |
 | C13 | `feat(session): file-based session store and non-interactive auth` | `session.py`, `auth.py`, tests | Toutes les suites |
 | C14 | `feat: asyncio.run entry point, graceful shutdown, no event replay` | `__main__.py`, `bot.py`, tests CLI et bot | Toutes les suites |
 | C15 | `feat: refuse commands in encrypted rooms` | `decisions.py`, `bot.py`, tests | Toutes les suites |
-| C16 | `chore: remove legacy script and document configuration and session` | Suppression de `arn-messager.py` (sans shim), `tests/legacy/`, exemple vide ; `README.md`, `docs/CONFIGURATION.md`, `docs/SESSION.md` | `unit` + `async` + `security` |
+| C16 | `chore: remove legacy script and document configuration and session` | Suppression de `arn-messager.py` (sans shim), `tests/legacy/`, exemple vide ; retrait de `dnspython` (`pyproject.toml`, `uv.lock`, `requirements.txt`) ; `README.md`, `docs/CONFIGURATION.md`, `docs/SESSION.md` | `unit` + `async` + `security` |
 | C17 | `ci: run test suite on GitHub Actions` | `.github/workflows/tests.yml` | Pipeline vert |
 
-**Total : 17 commits.**
+**Total : 18 commits (C1 à C17 et C9bis).**
 
 ---
 
@@ -944,6 +1200,8 @@ humain.
 | S-12 | `docs/CONFIGURATION.md` et `docs/SESSION.md` présents ; le contrat runtime a été harmonisé **avant E6** pour les décisions A-03, A-04, A-08 et les codes de sortie (§10.5), et reste cohérent avec l'implémentation finale | Revue |
 | S-13 | Aucune fonctionnalité du Lot 3 introduite (pas de `!am code`, pas de PostgreSQL, niveau du propriétaire inchangé et paramétré) | Revue du diff |
 | S-14 | Les points d'extension du Lot 3 sont identifiés dans `decisions.py` et `config.py` | Revue |
+| S-15 | Aucun traitement ne produit de commande destinée à un bridge désactivé ; les opérations automatiques ignorées ne génèrent aucun délai associé ; les demandes explicites autorisées concernant un bridge désactivé produisent un refus internationalisé, sans autre effet de bord | Tests unitaires E10, tests asynchrones E12 lorsque pertinents, revue du code |
+| S-16 | Toute configuration contenant un préfixe de commande ambigu (vide, contenant un caractère d'espacement, égal au préfixe réservé `!am`, ou identique au préfixe d'un autre réseau, même désactivé) est rejetée au chargement (code 2), sans normalisation | Tests de configuration E9bis, revue du code |
 
 ---
 
@@ -977,20 +1235,32 @@ colonne « État » consigne la décision.
 | Divergence `upstream/testing` | Tranché (A-01, 2026-11-06) | Non fusionnée ; consultée comme source d'information uniquement |
 | Rejeu des événements au redémarrage (L2-AM-021) | TO_VALIDATE | Correction prévue en E14 ; confirmation par I-4 |
 | Comportement de `sync_forever` sur token révoqué avec `nio` 0.25+ | TO_VALIDATE | Détermine l'implémentation d'E13 ; confirmation par I-3 |
-| Changement d'API `nio` 0.20 → 0.25/0.26 | TO_VALIDATE | Masqué par les mocks ; I-1 obligatoire avant la sortie |
+| Changement d'API `nio` 0.20 → 0.25/0.26 | Vérification statique faite (E4, `matrix-nio` 0.26.0, `tests/test_nio_compat.py`) ; comportement réel TO_VALIDATE | Signatures et classes confirmées ; I-1 obligatoire avant la sortie |
 | Sérialisation des callbacks `nio` (L2-AM-013) | CONFIRMED (limite connue) | Pas de parallélisation au Lot 2 ; documenté |
 | Compatibilité des commandes Mautrix (PF-AM-007) | OUT_OF_SCOPE Lot 2 (Lot 3) | Chaînes centralisées sans modification ; bridges en `latest` dans le rôle, à épingler avant les tests |
-| Niveaux de pouvoir (PF-AM-006) | OUT_OF_SCOPE Lot 2 (Lot 3) | Niveau paramétré, valeur 100 inchangée |
+| Reconnaissance des ghost puppets (D-06-C) | Décision validée et documentée (2026-11-15) ; vérification technique différée (E11, intégration) | Invariant « bot et puppets sur le même domaine » observé sur le déploiement actuel, à vérifier en intégration (préflight) |
+| Niveaux de pouvoir (PF-AM-006) | OUT_OF_SCOPE Lot 2 (Lot 3) | Promotion historique à 100 conservée (D-01) ; `owner` validé en E6 mais non utilisé |
 | PF-AM-013 — antichambre non chiffrée, absente du cdc | OUT_OF_SCOPE Lot 2 (Lot 3) | Seul le refus des salons chiffrés est fait en E15 |
 | PostgreSQL, migrations | OUT_OF_SCOPE | Section `postgresql` validée mais inutilisée |
 | Dockerfile, non-root, healthcheck | OUT_OF_SCOPE (Lot 4) | Objet d'état préparé en E14 |
 | Serveur Synapse de test local non disponible | TO_VALIDATE | Sans lui, S-10 ne peut pas être satisfait ; le Lot 2 ne peut alors pas être déclaré terminé |
-| Codes de sortie (RT-AM-013) | Validé côté plan (2026-11-06, §10.4) ; contrat encore TO_VALIDATE | Codes 0/1/2/3 à reporter dans le contrat avant E6 (§10.5) |
-| Incohérences documentaires (fichiers nommés v3, contenu v4 ; « cdc v2 » sans numéro dans le cdc) | TO_VALIDATE | Aucun impact technique ; à corriger lors de la prochaine révision des documents |
+| Codes de sortie (RT-AM-013) | CONFIRMED dans le contrat (2026-11-15) | Codes 0/1/2/3 (§10.4) |
+| Incohérences documentaires (fichiers nommés v3, contenu v4 ; « cdc v2 » sans numéro dans le cdc) | Harmonisation effectuée pour v3/v4 (2026-11-15 : noms conservés, version par le titre interne, RT-AM-069 corrigé) ; « cdc v2 » toujours sans numéro dans le cdc | Aucun impact technique ; numérotation du cdc à décider lors d'une prochaine révision |
+| Harmonisation du contrat avant E6 (P1, §10.5) | Effectuée le 2026-11-15 ; E6 réalisée depuis (`a1b1fb7`) | — |
+| Gestion des réseaux désactivés (E9-A03) | Décisions validées le 2026-12-03 : ARB-E10-01 à ARB-E10-03 (§10.7) | Exceptions arbitrées à l'iso-fonctionnalité d'E10 pour les configurations monoréseau |
+| Erreur historiquement préfixée WhatsApp, WhatsApp désactivé | Tranché : ARB-E10-04 (2026-12-03) | Aucun message dans le salon, erreur journalisée ; absence de retour utilisateur acceptée (limite UX du Lot 2) |
+| Commande technique d'un admin vers un réseau désactivé | Tranché : ARB-E10-05 (2026-12-03) | Préfixes configurés seulement ; refus si le préfixe est renseigné, non-reconnaissance sinon |
+| Invitation par un compte de bridge désactivé | Tranché : ARB-E10-06 (2026-12-03) | Chemin historique, commandes et délais exclusifs vers le bridge désactivé retirés |
+| Messages d'aide historiques | Tranché : ARB-E10-07 (2026-12-03) | Inchangés ; adaptation aux réseaux disponibles reportée au Lot 3 |
+| Préfixes ambigus | Décision validée : ARB-E10-08 ; implémentation non commencée (E9bis) | Prérequis d'E10 |
+| R-01 : filtre historique `botusers` dans l'architecture à deux domaines (§10.7.9) | Point ouvert, à arbitrer | Bloque l'implémentation du chemin d'invitation par un compte de bridge en E10 |
+| R-02 : nécessité de la promotion du bot avant `!am <mxid>` lorsque WhatsApp est désactivé (§10.7.9) | Comportement fixé par ARB-E10-01 et ARB-E10-03 ; risque à accepter ou à vérifier | Vérification en intégration ; acceptation du risque par le propriétaire |
 
-Aucun point n'est `BLOCKING` au sens d'un empêchement technique. Les
-arbitrages étant validés, seule l'harmonisation du contrat runtime (§10.5)
-conditionne encore le démarrage d'E6.
+Aucun point n'est `BLOCKING` au sens d'un empêchement technique. E0 à E9
+sont réalisées. E9bis précède obligatoirement E10. E10 peut porter sur la
+configuration de référence et, en monoréseau, sur les chemins tranchés par
+ARB-E10-01 à ARB-E10-07 ; les chemins concernés par R-01 et R-02
+(§10.7.9) attendent la décision du propriétaire.
 
 ### 10.3 Orientations P1 à P5
 
@@ -1002,7 +1272,7 @@ avec les priorités P0 à P3 des constats du §4.)
 
 | ID | Orientation | Rattachement dans ce plan | État |
 |---|---|---|---|
-| P1 | Harmonisation du contrat runtime | §10.5 ; S-12 | Acceptée — à réaliser avant E6 |
+| P1 | Harmonisation du contrat runtime | §10.5 ; S-12 | Acceptée — harmonisation effectuée le 2026-11-15 (§10.5, §10.6) et validée ; E6 réalisée (`a1b1fb7`) ; alignements ultérieurs au §10.7 (DOC-E10-01) |
 | P2 | Session Matrix persistante dans `/data/session/` | E13 ; I-1, I-2, I-3 ; S-08 | Acceptée — non résolue |
 | P3 | Anti-rejeu des événements au redémarrage | L2-AM-021 ; E14 ; I-4 | Acceptée — non résolue |
 | P4 | Salons chiffrés : aucune commande traitée | L2-AM-024 ; E15 ; I-6 | Acceptée — non résolue ; la notification de refus reste à trancher (voir E15) |
@@ -1023,11 +1293,12 @@ Implémentation en E14 ; vérification par les tests CLI, I-3, I-7 et I-8.
 
 ### 10.5 Harmonisation du contrat runtime avant E6
 
-Le contrat runtime (`../CONTRACT-ARN-MESSAGER-RUNTIME-ANSIBLE-v3.md`) doit
+Exigence fixée en E0 (2026-11-06) : le contrat runtime
+(`../CONTRACT-ARN-MESSAGER-RUNTIME-ANSIBLE-v3.md`, titre interne v4) devait
 être harmonisé **avant le démarrage d'E6**, et non en fin de lot, pour
 refléter :
 
-- A-03 : `/config/config.yml` (correction de RT-AM-014, qui propose
+- A-03 : `/config/config.yml` (correction de RT-AM-014, qui proposait
   `/data/config.yml`) ;
 - A-04 : section optionnelle `bot.*` et ses valeurs par défaut ;
 - A-08 : refus des clés inconnues (RT-AM-019) ;
@@ -1035,6 +1306,255 @@ refléter :
 
 Le contrat est un document commun : ses modifications sont proposées
 séparément et nécessitent la validation explicite du propriétaire.
+
+**État au 2026-11-15** : harmonisation effectuée (D-01 à D-13, puis D-06-C,
+puis corrections de la revue documentaire finale) : RT-AM-013, 014, 016,
+019 et 026 `CONFIRMED` ; RT-AM-020, 052 et 069 précisés ; schéma et règles
+de validation au §3.1 du contrat ; section `bot` dans l'exemple §12 et le
+mapping §13, avec les règles de génération du template. **Validation
+humaine attendue** avant E6.
+
+### 10.6 Arbitrages préalables à E6 (D-01 à D-13)
+
+Issus de l'audit préparatoire d'E6 (écarts E6-GAP-001 à 019), validés par le
+propriétaire le 2026-11-15. La règle normative de configuration est au
+contrat runtime §3.1 ; ce tableau consigne les décisions et leur échéance.
+
+| ID | Décision | Échéance |
+|---|---|---|
+| D-01 | Lot 2 : promotion historique au niveau 100 conservée (constante nommée en E10) ; E6 valide la règle générale `owner < technical`, la configuration de référence étant `owner: 50`, `technical: 100` (d'autres valeurs respectant l'ordre sont acceptées, contrat runtime §3.1) ; `owner` n'est pas utilisé au Lot 2 ; niveau configuré appliqué au Lot 3 | E6, E10, Lot 3 |
+| D-02 | Secrets : syntaxe des chemins seulement au chargement (absolus, non vides) ; secret Matrix lu seulement si une authentification est nécessaire (E13) ; secret PostgreSQL vérifié à son utilisation (Lot 3) ; I-2 préservé | E6, E13, Lot 3 |
+| D-03 | `runtime_contract_version: 1` clé racine obligatoire, entier `1` seul admis ; sinon code 2 ; distincte de la version du document et du tag de l'image | E6 |
+| D-04 | `claims.identifier_alphabet` facultatif, défaut cdc §4.2 ; valeur personnalisée : caractères ASCII distincts, au moins 2 ; génération au Lot 3 | E6, Lot 3 |
+| D-05 | `networks` obligatoire ; ensemble fermé `whatsapp`/`signal` ; au moins un réseau activé ; seul `enabled: false` exigé pour un réseau désactivé, autres champs présents validés ; `shared_number: ""` admis ; aucun mode sans réseau | E6 |
+| D-06 | Puppets : `parse_mxid`, contrôle du domaine, puis `re.fullmatch` sur le localpart ; exemples corrigés ; formats réels à vérifier en intégration. Le domaine de référence est précisé par D-06-C (domaine du bot du réseau, comparé selon les règles d'E5) ; la formulation initiale « contrôle du domaine par `is_allowed` » est remplacée par cette règle | E6 (compilation), E11 (application), Lot 3 (valeurs) |
+| D-06-C | Domaine de référence des ghost puppets = nom de serveur de `networks.<réseau>.bot` (comparaison selon E5), cumulé avec `re.fullmatch` sur le localpart ; jamais `matrix.allowed_domains` ; aucun champ `puppet_domain(s)` ; double puppeting non reconnu ; invariant « bot et puppets sur le même domaine » vérifié en intégration, pas par le chargeur ; exemples `whatsapp_.+` / `signal_.+` | E6 (validation statique), E11 (reconnaissance), intégration |
+| D-07 | `homeserver_url` : `http` ou `https` explicites, jamais ajoutés ; hôte et port valides ; refus des identifiants intégrés, requêtes et fragments ; aucune connexion ; HTTPS recommandé ou imposé en production par le déploiement | E6 |
+| D-08 | `dnspython==2.3.0` conservé tant que le script historique en dépend ; aucune découverte DNS en E6 ; retrait en E16 après vérification des imports | E6, E16 |
+| D-09 | `bot.display_name` facultatif, défaut `ARN-Messager`, non vide, `null` refusé ; E6 ne modifie pas le profil Matrix | E6 |
+| D-10 | `bot.lang` facultatif, défaut `en_US`, valeurs `en_US`/`fr_FR` ; inconnue, vide ou `null` refusée ; aucune traduction en E6 | E6 |
+| D-11 | `bot.device_name` facultatif, défaut stable `ARN-Messager`, non vide ; distinct du `device_id` ; session en E13 | E6, E13 |
+| D-12 | Le futur rôle omet `bot` par défaut, n'émet que les champs configurés, jamais de `null` ; défauts appliqués par le chargeur Python ; aucune modification du rôle maintenant | Lot 5 |
+| D-13 | Clés inconnues refusées (A-08) ; code 2 ; erreurs avec chemin YAML et contrainte, sans valeur ni contenu de secret, sans propagation brute des exceptions (parseur YAML compris) ; `allowed_domains` non vide | E6 |
+
+**Point fermé le 2026-11-15 par D-06-C** : la liste de domaines à utiliser
+pour reconnaître les puppets, laissée ouverte par D-06, est le nom de
+serveur du bot de chaque réseau ; `matrix.allowed_domains` (domaines des
+utilisateurs) n'est pas utilisé. Règle normative : contrat runtime §3.1.
+
+### 10.7 Arbitrages préalables à E10 — Gestion des réseaux désactivés
+
+Arbitrages validés par le propriétaire le 2026-12-03, après la clôture d'E9 (`eef5f7b`), à la suite du point de vigilance E9-A03.
+
+> **Statut des sous-sections** (ajout de consolidation, 2026-12-03) :
+> - *Décisions validées* : ARB-E10-01 à ARB-E10-08 (§10.7.2) et les règles
+>   qui les déclinent (§10.7.3 à §10.7.8).
+> - *Propositions d'implémentation, à confirmer lors d'E10* : clé de
+>   traduction `bridge_disabled` et formulation exacte des messages de
+>   référence (§10.7.5).
+> - *Points ouverts, à arbitrer avant implémentation* : points résiduels
+>   R-01 et R-02 (§10.7.9). Les quatre cas initialement ouverts et le cas
+>   des préfixes non identifiables (§10.7.5) sont tranchés (ARB-E10-04 à
+>   ARB-E10-08, 2026-12-03).
+> - E9-A03 désigne le point de vigilance de l'audit indépendant d'E9. La
+>   mention de `matrix_gateway.py` (§10.7.3) s'applique à partir d'E12.
+
+#### 10.7.1 Contexte
+
+La décision D-05 autorise les configurations dans lesquelles un seul réseau est activé. Pour un réseau désactivé, seul le champ `enabled: false` est obligatoire.
+
+Le comportement historique de `8705fa8` suppose néanmoins la disponibilité simultanée des bridges WhatsApp et Signal dans plusieurs séquences :
+
+- reconnexion systématique à WhatsApp lors d'une invitation ;
+- commande `!am reset` visant systématiquement WhatsApp ;
+- promotion du propriétaire via WhatsApp puis Signal ;
+- émission de messages d'erreur préfixés par le préfixe WhatsApp.
+
+La reproduction inconditionnelle de ces séquences serait incompatible avec certaines configurations valides selon D-05.
+
+Les arbitrages suivants définissent les exceptions explicitement autorisées à l'iso-fonctionnalité d'E10.
+
+#### 10.7.2 Registre des décisions
+
+| ID | Décision | État | Échéance |
+|---|---|---|---|
+| ARB-E10-01 | L'activation des bridges est déterminée exclusivement par `networks.*.enabled`. Aucune commande ne doit être produite à destination d'un bridge désactivé. Aucune redirection automatique vers un autre bridge. | VALIDÉ | E10 |
+| ARB-E10-02 | Une demande explicite d'opération nécessitant un bridge désactivé produit un message de refus internationalisé invitant l'utilisateur à consulter son administrateur. | VALIDÉ | E10 |
+| ARB-E10-03 | Une commande automatique ignorée en raison de la désactivation du bridge entraîne également la suppression du délai exclusivement associé à cette commande. Les délais indépendants sont conservés. | VALIDÉ — option A | E10 |
+| ARB-E10-04 | Échec d'une invitation Matrix lorsque WhatsApp est désactivé : aucun message d'erreur préfixé par WhatsApp, aucun message non préfixé dans le salon, aucune redirection vers Signal ; erreur journalisée selon E7. Absence de retour utilisateur acceptée comme limite UX du Lot 2. | VALIDÉ — option A | E10 (action), E12 (gestion des erreurs) |
+| ARB-E10-05 | Commandes techniques des admins reconnues par les seuls préfixes configurés, suivis d'un espace, sur la chaîne déjà traitée par `strip()`. Réseau activé : relais historique ; réseau désactivé avec préfixe renseigné : refus internationalisé ; réseau désactivé sans préfixe : commande non reconnue, traitement historique poursuivi. Aucun préfixe par défaut ni codé en dur ; corrections d'autorisation en E11. | VALIDÉ — option A | E10 |
+| ARB-E10-06 | Invitation par un compte de bridge désactivé : chemin historique, avec ARB-E10-01 et ARB-E10-03. MXID renseigné et reconnu : chemin d'invitation par un compte de bridge ; MXID absent : chemin des autres invitations, sous les conditions historiques. Reconnexion WhatsApp et son délai conservés si WhatsApp est activé, supprimés sinon ; aucun `set-relay` vers un bridge désactivé ; actions et messages indépendants conservés ; aucun refus systématique ni redirection. | VALIDÉ — option A | E10 |
+| ARB-E10-07 | Messages d'aide historiques (`ask_im`, `ask_portal_admin`) conservés, même s'ils mentionnent un bridge désactivé ; adaptation dynamique reportée au Lot 3. | VALIDÉ — option A | E10 |
+| ARB-E10-08 | Préfixes ambigus rejetés au chargement : tout préfixe renseigné est non vide, sans caractère d'espacement, différent de `!am`, unique entre réseaux (réseaux désactivés compris), comparé en tenant compte de la casse ; aucune normalisation ni priorité ; pas d'obligation de commencer par `!` ; un réseau désactivé peut omettre son préfixe. Extension des règles d'E6. | VALIDÉ — option A | E9bis (C9bis) |
+
+#### 10.7.3 Source de vérité et responsabilités
+
+La configuration introduite en E6 constitue l'unique source de vérité pour déterminer les réseaux activés.
+
+Exemple de configuration partielle illustrant une installation Signal sans WhatsApp :
+
+```yaml
+networks:
+  whatsapp:
+    enabled: false
+  signal:
+    enabled: true
+```
+
+Les autres champs obligatoires du réseau Signal ne sont pas représentés dans cet extrait.
+
+Aucun nouveau fichier de configuration, aucune nouvelle clé YAML et aucune modification du schéma défini par D-05 ne sont nécessaires.
+
+La répartition des responsabilités est la suivante :
+
+- `config.py` : charge et valide la configuration conformément à D-05 ;
+- `decisions.py` : contrôle l'activation du réseau avant de produire les actions correspondantes ;
+- `mautrix.py` : construit les chaînes de commandes à partir de la configuration du réseau, sans décider de leur autorisation ou de leur exécution ;
+- `i18n.py` : fournit les messages de refus internationalisés ;
+- `matrix_gateway.py` : exécute les actions produites et respecte les mêmes contraintes d'activation lorsqu'il traite les erreurs d'exécution.
+
+Un réseau désactivé ne doit pas nécessiter l'instanciation d'un objet `BridgeCommands`. L'absence de `bot`, de `command_prefix` ou de `puppet_regex` pour ce réseau ne doit provoquer aucune exception pendant le traitement d'un événement.
+
+La présence de ces champs dans la configuration d'un réseau désactivé ne constitue pas une autorisation d'utilisation du bridge.
+
+#### 10.7.4 Opérations automatiques
+
+Les opérations automatiques destinées à un bridge désactivé sont ignorées silencieusement.
+
+En particulier :
+
+- aucune reconnexion automatique à WhatsApp lorsque WhatsApp est désactivé ;
+- aucune promotion automatique via un bridge désactivé ;
+- aucune commande de configuration du relais à destination d'un bridge désactivé ;
+- aucun délai exclusivement associé à une commande ignorée ;
+- aucune substitution d'une commande WhatsApp par une commande Signal, ou inversement.
+
+Les actions indépendantes du bridge désactivé restent exécutables selon les règles historiques.
+
+L'ordre relatif des actions conservées ne doit pas être modifié.
+
+#### 10.7.5 Demandes explicites des utilisateurs
+
+Lorsqu'un utilisateur demande une opération nécessitant un bridge désactivé, et que cette demande satisfait les conditions historiques d'autorisation applicables, le bot refuse l'opération et produit un message explicite.
+
+Message de référence en français :
+
+> Le bridge {network} est désactivé. Consultez votre administrateur.
+
+Message de référence en anglais :
+
+> The {network} bridge is disabled. Please contact your administrator.
+
+Clé de traduction proposée : `bridge_disabled`.
+
+Le paramètre `network` désigne le nom du réseau concerné : WhatsApp ou Signal.
+
+Le message est produit par `Translator`, conformément à l'architecture introduite en E8.
+
+Une demande refusée pour cause de désactivation du bridge ne doit entraîner :
+
+- aucune commande Mautrix ;
+- aucune invitation de compte ;
+- aucune promotion de niveau de pouvoir ;
+- aucune modification de l'état du salon ;
+- aucune attente associée à l'opération refusée.
+
+Cette règle ne modifie pas les conditions historiques d'autorisation. Les corrections de parsing et d'autorisation prévues en E11 restent hors du périmètre d'E10.
+
+Le relais des commandes techniques des administrateurs est également soumis à l'activation du bridge concerné. Le traitement des préfixes doit respecter la configuration, sans réintroduire de préfixes codés en dur.
+
+Les cas dans lesquels le réseau visé ne peut pas être identifié de manière non ambiguë, notamment lorsqu'un réseau désactivé ne possède pas de préfixe, doivent être soumis à arbitrage avant implémentation.
+
+*Résolution (DOC-E10-03, 2026-12-03)* : ces cas sont tranchés par ARB-E10-05 (seuls les préfixes configurés, suivis d'un espace, sont reconnus ; sans préfixe renseigné, la commande n'est pas reconnue comme commande technique du réseau et le traitement historique se poursuit) et par ARB-E10-08 (les préfixes renseignés sont non ambigus dès le chargement). Les préfixes personnalisés constituent une substitution autorisée par le plan, et non une exigence de reproduction des anciens préfixes codés en dur.
+
+#### 10.7.6 Matrice fonctionnelle
+
+| Opération | WhatsApp et Signal activés | WhatsApp seul | Signal seul |
+|---|---|---|---|
+| Reconnexion historique WhatsApp | Commande et délai | Commande et délai | Aucune action |
+| Promotion automatique WhatsApp | Commande | Commande | Aucune commande |
+| Promotion automatique Signal | Commande | Aucune commande | Commande |
+| Demande explicite WhatsApp autorisée | Comportement historique | Comportement historique | Message de refus |
+| Demande explicite Signal autorisée | Comportement historique | Message de refus | Comportement historique |
+| `!am reset` satisfaisant les conditions historiques | `set-relay` WhatsApp | `set-relay` WhatsApp | Message de refus |
+| Redirection automatique vers un autre réseau | Interdite | Interdite | Interdite |
+| Promotion du bot avant `!am <mxid>` (`set-pl` du bot via WhatsApp) | Commande et délai | Commande et délai | Aucune commande, aucun délai (ARB-E10-01, ARB-E10-03 ; voir R-02) |
+| Erreur d'invitation sur `!am <mxid>` (préfixe WhatsApp historique) | Message préfixé WhatsApp | Message préfixé WhatsApp | Aucun message ; erreur journalisée (ARB-E10-04) |
+| Invitation par le bot WhatsApp, MXID renseigné (DOC-E10-02) | Historique | Historique | `join` ; ni reconnexion WhatsApp ni son délai ; aucun `set-relay` WhatsApp ; `ask_portal_admin` conservé (ARB-E10-06) |
+| Invitation par le bot Signal, MXID renseigné (DOC-E10-02) | Historique | `join` ; reconnexion WhatsApp et délai ; aucun `set-relay` Signal ; `ask_portal_admin` conservé (ARB-E10-06) | `join` ; ni reconnexion WhatsApp ni son délai ; `set-relay` Signal ; `ask_portal_admin` |
+| Invitation par un compte de bridge désactivé dont le MXID n'est pas renseigné | — | Chemin historique des autres invitations, sous les conditions historiques (ARB-E10-06) | Idem |
+| Commande technique d'un admin, préfixe configuré d'un réseau activé | Relais historique | Relais historique | Relais historique |
+| Commande technique d'un admin, préfixe renseigné d'un réseau désactivé | — | Message de refus | Message de refus |
+| Commande technique d'un admin, réseau désactivé sans préfixe renseigné | — | Non reconnue ; traitement historique poursuivi (ARB-E10-05) | Idem |
+| Messages d'aide `ask_im` et `ask_portal_admin` | Historiques | Historiques, inchangés (ARB-E10-07) | Historiques, inchangés (ARB-E10-07) |
+
+La configuration dans laquelle tous les réseaux sont désactivés reste invalide selon D-05.
+
+#### 10.7.7 Périmètre de l'iso-fonctionnalité
+
+Deux référentiels de validation sont distingués :
+
+**Configuration de référence avec les deux réseaux activés :**
+
+- conservation des séquences historiques caractérisées en E3 ;
+- conservation des défauts `legacy_defect` jusqu'à leur étape de correction respective ;
+- maintien des verbes historiques centralisés en E9 ;
+- maintien du niveau de promotion historique à 100 conformément à D-01 ;
+- aucune correction anticipée de parsing, d'autorisation ou de gestion des erreurs.
+
+**Configuration avec un seul réseau activé :**
+
+- application des arbitrages ARB-E10-01 à ARB-E10-07 (ARB-E10-08 s'applique au chargement, quelle que soit la configuration) ;
+- conservation des comportements historiques non affectés par ces arbitrages ;
+- documentation et couverture par des tests de chaque différence intentionnelle.
+
+Les adaptations monoréseau constituent des exceptions validées à l'iso-fonctionnalité. Elles ne justifient aucune autre modification fonctionnelle.
+
+#### 10.7.8 Validation
+
+Les tests d'E10 doivent couvrir :
+
+1. Les scénarios historiques C-01 à C-23 avec les deux réseaux activés, en tenant compte des substitutions déjà autorisées par le plan.
+2. Les configurations WhatsApp seul et Signal seul.
+3. Les réseaux désactivés contenant uniquement `enabled: false`.
+4. Les réseaux désactivés contenant également des champs facultatifs valides.
+5. L'absence de commande automatique destinée à un réseau désactivé.
+6. L'absence des délais exclusivement associés aux commandes ignorées.
+7. La conservation des délais et actions indépendants.
+8. Le refus des demandes explicites autorisées concernant un bridge désactivé.
+9. L'absence d'effets de bord consécutifs à ces demandes refusées.
+10. L'absence de redirection automatique entre les réseaux.
+11. Les traductions française et anglaise du message de refus.
+12. L'absence de modification des règles historiques d'autorisation.
+13. L'absence de message dans le salon pour une erreur d'invitation lorsque WhatsApp est désactivé, et la journalisation de l'erreur (ARB-E10-04).
+14. La reconnaissance des commandes techniques par les seuls préfixes configurés suivis d'un espace, le refus pour un réseau désactivé dont le préfixe est renseigné et la non-reconnaissance sans préfixe (ARB-E10-05).
+15. Les invitations par un compte de bridge désactivé, MXID renseigné ou non, dans chaque configuration (ARB-E10-06).
+16. La conservation des messages d'aide historiques (ARB-E10-07).
+17. Le rejet des préfixes ambigus au chargement (ARB-E10-08), testé en E9bis.
+
+Les tests historiques de `tests/legacy/` restent inchangés.
+
+Toute différence de comportement non couverte par les arbitrages ARB-E10-01 à ARB-E10-08 ou par une décision antérieure validée doit être signalée au propriétaire avant implémentation.
+
+#### 10.7.9 Limites et points de vigilance
+
+Les quatre cas initialement laissés ouverts sont tranchés le 2026-12-03 :
+
+- erreur d'invitation Matrix historiquement préfixée par le préfixe WhatsApp lorsque WhatsApp est désactivé : ARB-E10-04 ;
+- identification d'une commande technique destinée à un réseau désactivé dépourvu de préfixe : ARB-E10-05 et ARB-E10-08 ;
+- invitation provenant d'un compte de bridge désactivé, notamment lorsque son MXID n'est plus renseigné : ARB-E10-06 ;
+- présentation des commandes disponibles dans les messages d'aide historiques : ARB-E10-07.
+
+Limites acceptées : absence de retour utilisateur après une erreur d'invitation lorsque WhatsApp est désactivé (ARB-E10-04) ; messages d'aide pouvant mentionner un bridge désactivé (ARB-E10-07).
+
+Points résiduels, à arbitrer avant l'implémentation des chemins concernés :
+
+- **R-01 — Filtre historique `botusers` dans l'architecture à deux domaines.** Le script historique n'accepte une invitation que si l'expéditeur termine par un domaine de `botusers` (`invite:119`), avant toute reconnaissance d'un compte de bridge (`invite:142`). Aucun document ne fixe la correspondance de `botusers` dans le schéma du contrat. Si elle est assurée par `matrix.allowed_domains` (domaines des utilisateurs), les invitations par les bots de bridge, situés sur le domaine des bridges dans l'architecture du contrat, seraient rejetées dès ce filtre (scénarios C-03, C-04 et chemin « compte de bridge » d'ARB-E10-06).
+- **R-02 — Nécessité de la promotion du bot avant `!am <mxid>`.** Le script envoie `!wa set-pl <bot> 100` puis attend 3 s avant d'inviter (`message:283-286`), avec le commentaire « Not required because the supervisor is now botadmin » ; le commit de référence est intitulé « make arn bot admin in the room (again) not sure it's needed ». Lorsque WhatsApp est désactivé, ARB-E10-01 et ARB-E10-03 suppriment la commande et son délai, sans substitution par Signal. Les sources ne permettent pas d'établir si cette promotion conditionne la réussite de l'invitation ; si l'invitation échoue faute de droits, ARB-E10-04 s'applique (aucun retour utilisateur).
+
+Aucune redirection, valeur par défaut, nouvelle règle d'autorisation ou modification de l'interface utilisateur ne doit être introduite sans décision explicite du propriétaire.
+
+La compatibilité effective des commandes avec les versions déployées de Mautrix reste à vérifier avant le Lot 3 (PF-AM-007, RT-AM-055).
 
 ---
 
@@ -1044,10 +1564,14 @@ séparément et nécessitent la validation explicite du propriétaire.
 
 Justification :
 
-- Le dépôt réel correspond exactement à la référence auditée (`8705fa8`), avec
-  son historique. Le code est petit (462 lignes, un seul fichier) et tous les
-  défauts du préflight sont confirmés, localisés et traitables sans
-  réécriture ni framework.
+- À la rédaction, le dépôt réel correspondait exactement à la référence
+  auditée (`8705fa8`), avec son historique. Le Lot 2 en est parti : E0 à E9
+  sont commitées (`f224211` à `eef5f7b`, §2), E10 n'est pas commencée.
+- À l'état initial audité, le code était petit (462 lignes, un seul
+  fichier, `arn-messager.py`) ; cette description ne reflète pas l'état
+  actuel après E0–E9 (package `src/arn_messager/`, tests, outillage). Tous
+  les défauts du préflight y étaient confirmés, localisés et traitables
+  sans réécriture ni framework.
 - Aucun constat ne révèle d'incompatibilité avec le cahier des charges ou le
   contrat runtime. Les écarts sont additifs ou correctifs.
 - Les nouveaux constats (rejeu au redémarrage, réécriture de la configuration
@@ -1062,9 +1586,20 @@ confirmés, orientations P1 à P5 acceptées.
 Conditions restantes, dans l'ordre :
 
 1. Avant E1 : disposer d'un environnement de test isolé avec Python 3.10 et
-   3.12 (A-06), sur autorisation du propriétaire.
+   3.12 (A-06), sur autorisation du propriétaire — levée pour 3.12 (3.14
+   testé en parallèle) ; Python 3.10 non testé localement, à couvrir par la
+   CI (E17).
 2. Avant E6 : harmoniser le contrat runtime (§10.5) et documenter les valeurs
-   par défaut de `bot.*` (A-04).
+   par défaut de `bot.*` (A-04) — réalisé le 2026-11-15 (§10.5, §10.6) ;
+   E6 réalisée depuis (`a1b1fb7`).
+2 bis. Avant E11 : préciser la liste de domaines utilisée pour reconnaître
+   les puppets — levée le 2026-11-15 par D-06-C (§10.6).
+2 ter. Avant E10 : décider de la gestion des réseaux désactivés — levée le
+   2026-12-03 par ARB-E10-01 à ARB-E10-08 (§10.7). Restent à arbitrer avant
+   l'implémentation des chemins concernés les points résiduels R-01 et R-02
+   (§10.7.9).
+2 quater. Avant E10 : réaliser E9bis (C9bis, validation des préfixes,
+   ARB-E10-08) — non commencée.
 3. Avant E15 : trancher la notification de refus dans les salons chiffrés
    (P4).
 4. Avant la déclaration de fin du lot : disposer d'un Synapse local jetable
