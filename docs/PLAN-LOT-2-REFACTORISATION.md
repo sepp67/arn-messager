@@ -3,8 +3,8 @@
 | Champ | Valeur |
 |---|---|
 | Date de rédaction | 2026-09-28 |
-| Dernière mise à jour | 2026-12-29 — consolidation des réserves issues des journaux de reprise et corrections CONSOL-R1 (E6, E8, E16, §7, §7.6, §10.2, §10.8) |
-| Statut | Plan validé — **E0 à E9 validées et clôturées** ; **E9bis et E10 non commencées** ; arbitrages ARB-E10-01 à ARB-E10-08 validés ; consolidation documentaire en attente d'audit humain |
+| Dernière mise à jour | 2026-12-29 — consolidation documentaire préalable à E9bis (E9bis.3 : E9bis, §9, §10.2, §10.7.2, §11 ; complément E9bis.3-R1 : E9bis, §8, §10.2, §10.7.2, §11 ; référence `matrix-stack-docs` `5ce0ef2`, §1.4) |
+| Statut | Plan validé — **E0 à E9 validées et clôturées** ; **E9bis et E10 non commencées** ; arbitrages ARB-E10-01 à ARB-E10-08 et décisions E9bis-D01 à E9bis-D05 validés ; implémentation d'E9bis non autorisée à cette date ; consolidation documentaire en attente de validation humaine |
 | Commit analysé | `8705fa8840f2192ff270f795c17da695fd6f1c92` |
 | Branche analysée | `lot-2-refactorisation` (identique à `master` et `upstream/master`) |
 | Verdict | **GO LOT 2 SOUS CONDITIONS** (voir section 11) |
@@ -32,6 +32,9 @@ commit `8705fa8`, sauf mention explicite de `upstream/testing`.
 | 2026-12-29 | Consolidation des réserves issues des journaux de reprise non versionnés (décisions CONSOL-01 à CONSOL-09) : réserves RES-E6-01 à RES-E6-05 (E6, §10.2), correction du commentaire de `pyproject.toml` reportée à E16, étude de faisabilité de l'environnement d'intégration (§7.6), écarts documentaires résiduels (§10.8). Aucune exigence, aucun arbitrage ni critère de sortie modifié ; aucune réserve résolue | Propriétaire |
 | 2026-12-29 | Corrections CONSOL-R1-01 à CONSOL-R1-06 : échéances de réexamen non ratifiées de RES-E6-02 à RES-E6-05 signalées comme propositions ; statut d'E9bis précisé dans RES-E6-03 ; §7.6 (isolation du réseau NAT, contrôles `ansible-inventory` et `--syntax-check`) ; noms des fichiers de tests d'E6 et E8 ; commandes uv de référence (§7) ; ECD-02 à ECD-05 corrigés dans le préflight, ECD-01 ouvert ; identifiants ANO-01 et ECD-01 à ECD-05 ratifiés. Aucune exigence, aucun arbitrage ni critère de sortie modifié | Propriétaire |
 | 2026-12-29 | Référence active du dépôt `matrix-stack-docs` actualisée (§1.4) : révision précédente `baffb5b`, nouvelle révision `d005f0a` (« docs: consolider le référentiel documentaire Matrix Stack »), qui consolide le contrat runtime (chemin relatif du plan), le README (dépôt Element Web) et le préflight (correction des écarts ECD-02 à ECD-05, §10.8). Aucune exigence normative modifiée ; mentions historiques de `baffb5b` conservées | Propriétaire |
+| 2026-12-29 | Décisions E9bis-D01 (caractère d'espacement défini par `str.isspace()`) et E9bis-D02 (`runtime_contract_version` maintenu à `1`, restriction assumée pendant la construction du contrat) validées (option A) ; consolidation documentaire préalable à E9bis (E9bis.3) : statut, décisions, règles, exclusions, matrice de qualification P01 à P19, critères d'acceptation et condition de passage vers E10 (E9bis) ; S-16, §10.2, §10.7.2 et §11 alignés ; contrat runtime §3.1, RT-AM-051, RT-AM-069 et §13 alignés. ARB-E10-08 inchangé ; implémentation d'E9bis non commencée ; aucune réserve clôturée | Propriétaire |
+| 2026-12-29 | Décisions E9bis-D03 (erreur d'unicité unique sur le chemin `networks`), E9bis-D04 (comparaison d'unicité limitée aux préfixes présents et individuellement valides, agrégation E6 inchangée) et E9bis-D05 (actualisation du seul commentaire obsolète de `tests/unit/test_mautrix.py`) validées (option A) ; complément documentaire E9bis.3-R1 : registre des décisions, fichiers autorisés, diagnostics, matrice (P04, P05, P09, P19 complétés ; P20 et P21 ajoutés), critères d'acceptation d'E9bis ; C9bis (§8), §10.2, §10.7.2 et §11 alignés. Contrat runtime non modifié ; implémentation d'E9bis non commencée | Propriétaire |
+| 2026-12-29 | Référence active du dépôt `matrix-stack-docs` actualisée (§1.4) après le commit humain du contrat runtime consolidé (E9bis-D01, E9bis-D02) : révision précédente `d005f0a`, nouvelle révision `5ce0ef2` (« docs: préciser la validation des préfixes de commande (E9bis-D01, E9bis-D02) »). Aucune exigence normative modifiée ; mentions historiques de `d005f0a` conservées | Propriétaire |
 
 Les recommandations d'origine sont conservées dans les tableaux pour la
 traçabilité ; la colonne « État » ou la mention « Décision » indique ce qui a
@@ -117,8 +120,8 @@ Depuis le 2026-12-03, ces trois documents sont versionnés dans le dépôt
 `matrix-stack-docs` (cloné dans `../8-matrix-stack-docs/`), source de
 référence des documents transversaux ; ils se trouvaient auparavant à la
 racine du projet. La préparation d'E9bis et d'E10 s'appuie sur la révision
-`d005f0a` de ce dépôt (« docs: consolider le référentiel documentaire
-Matrix Stack »).
+`5ce0ef2` de ce dépôt (« docs: préciser la validation des préfixes de
+commande (E9bis-D01, E9bis-D02) »).
 
 Les trois documents ont été lus intégralement. Ils ne sont pas modifiés par
 cette intervention (rédaction initiale du 2026-09-28). Ils ont depuis été
@@ -773,57 +776,154 @@ l'étape précédente passent.
 
 ### E9bis — Durcissement de la validation des préfixes
 
+- **Statut** (2026-12-29) : décisions préalables validées par le propriétaire
+  (ARB-E10-08 le 2026-12-03, E9bis-D01 à E9bis-D05 le 2026-12-29) ;
+  consolidation documentaire préalable effectuée (E9bis.3, complétée par
+  E9bis.3-R1). L'implémentation
+  n'est pas autorisée à cette date et n'est pas commencée. La qualification,
+  l'audit indépendant et la validation humaine finale restent à réaliser.
 - **Objectif** : appliquer ARB-E10-08 (§10.7) ; empêcher les ambiguïtés de
   reconnaissance des commandes avant l'extraction des décisions ; résoudre le
   point de vigilance E9-A01 (audit indépendant d'E9) dans le périmètre des
   nouvelles contraintes validées.
-- **Fichiers** : `src/arn_messager/config.py`,
-  `tests/unit/test_config_loader.py`. Tout autre fichier nécessite une
-  justification et une validation humaine préalables.
-- **Modifications** : extension explicite des règles de validation d'E6 pour
-  tout `networks.<réseau>.command_prefix` **renseigné** :
+- **Décisions validées** :
+
+  | ID | Décision | État | Relation |
+  |---|---|---|---|
+  | ARB-E10-08 | Registre du §10.7.2, non rouvert et inchangé | VALIDÉ — option A (2026-12-03) | Décision de fond appliquée par E9bis |
+  | E9bis-D01 | Définition normative d'un caractère d'espacement : tout caractère pour lequel la méthode Python `str.isspace()` est vraie. Prédicat de référence : `any(char.isspace() for char in prefix)` ; tout préfixe renseigné qui le satisfait est rejeté. Couvre notamment l'espace U+0020, les tabulations, les retours à la ligne, l'espace insécable U+00A0 et les autres caractères reconnus comme espacements par Python. Ne s'étend ni aux autres caractères invisibles ou de contrôle, ni à une politique générale de restriction Unicode : U+200B, que `str.isspace()` ne reconnaît pas, n'est pas visé (son interdiction éventuelle relèverait d'un autre arbitrage, hors E9bis) | VALIDÉ — option A (2026-12-29) | Précise la règle « sans caractère d'espacement » d'ARB-E10-08 |
+  | E9bis-D02 | `runtime_contract_version` maintenu à `1`. La restriction de configurations précédemment acceptées par E6 est assumée ; E9bis n'est pas une modification entièrement rétrocompatible. Le maintien de la valeur `1` est un arbitrage explicite, pris pendant la phase de construction du contrat, avant la première publication stable de l'image ARN-Messager fondée sur celui-ci. RT-AM-069 et sa règle générale sont conservés ; ni incrément de version, ni mécanisme de migration, ni modification de la politique générale de versionnement après stabilisation du contrat | VALIDÉ — option A (2026-12-29) | Conséquence contractuelle d'ARB-E10-08 ; consignée dans le contrat runtime (RT-AM-069) |
+  | E9bis-D03 | Chemin de l'erreur d'unicité : lorsque deux préfixes individuellement valides sont identiques, une **seule** erreur transversale est produite, associée au chemin YAML `networks`, indiquant que les préfixes de commande doivent être distincts (exemple indicatif : `networks: les préfixes de commande doivent être distincts` ; formulation définitive conforme aux conventions existantes du chargeur). Jamais la valeur des préfixes ; pas d'erreur par réseau ; aucune asymétrie entre WhatsApp et Signal | VALIDÉ — option A (2026-12-29) | Décision d'implémentation d'ARB-E10-08 (règle d'unicité) ; sans effet sur le contrat runtime |
+  | E9bis-D04 | Agrégation des erreurs : la comparaison d'unicité n'intervient que si les deux préfixes sont présents et individuellement valides ; un préfixe absent ou individuellement invalide n'entraîne aucun diagnostic d'unicité pour la paire. La validité individuelle des préfixes suffit : la comparaison n'est pas conditionnée à la validité intégrale des configurations réseau (deux préfixes valides identiques produisent l'erreur d'unicité même si un autre champ indépendant est invalide). Principe d'agrégation des erreurs indépendantes d'E6 inchangé | VALIDÉ — option A (2026-12-29) | Décision d'implémentation d'ARB-E10-08 et de D-13 ; sans effet sur le contrat runtime |
+  | E9bis-D05 | Actualisation, pendant l'implémentation d'E9bis, du **seul** commentaire devenu obsolète de `tests/unit/test_mautrix.py` (« E6 accepte toute chaîne non vide »), pour distinguer la validation des préfixes par le chargeur de configuration et l'absence de normalisation des préfixes par `BridgeCommands`. Ni assertion, ni donnée de test, ni import, ni comportement testé modifiés | VALIDÉ — option A (2026-12-29) | Périmètre des fichiers d'E9bis ; sans effet sur le contrat runtime |
+
+  Exemples de référence d'E9bis-D04 :
+
+  | WhatsApp | Signal | Résultat |
+  |---|---|---|
+  | `!wa` | `!sg` | Aucune erreur |
+  | `!wa` | `!wa` | Une erreur d'unicité (`networks`) |
+  | `!am` | `!am` | Deux erreurs individuelles, sans erreur d'unicité |
+  | `!am` | `!sg` | Une erreur individuelle |
+  | Deux préfixes identiques contenant un espacement | | Deux erreurs individuelles, sans erreur d'unicité |
+  | `!wa` | `!WA` | Aucune erreur |
+
+  La version du document contractuel (v4, titre interne ; nom de fichier
+  `…-v3.md` inchangé) est distincte de la valeur `runtime_contract_version`
+  du schéma de configuration.
+- **Fichiers** (E9bis-D05 compris) :
+
+  | Fichier | Modification autorisée |
+  |---|---|
+  | `src/arn_messager/config.py` | Validation des préfixes |
+  | `tests/unit/test_config_loader.py` | Tests de validation |
+  | `tests/unit/test_mautrix.py` | Commentaire obsolète uniquement (E9bis-D05) |
+
+  Tout autre fichier, ou toute autre modification de ces fichiers, nécessite
+  une justification et une validation humaine préalables.
+- **Modifications** (à réaliser) : extension explicite des règles de
+  validation d'E6 pour tout `networks.<réseau>.command_prefix` **renseigné** :
   1. chaîne non vide ;
-  2. aucun caractère d'espacement (définition proposée : tout caractère pour
-     lequel `str.isspace()` est vrai, Unicode compris) ;
+  2. aucun caractère d'espacement, au sens d'E9bis-D01 (`str.isspace()`) ;
   3. préfixes distincts entre les réseaux ;
   4. unicité appliquée aussi aux réseaux désactivés dont le préfixe est
      renseigné ;
-  5. préfixe `!am` réservé à ARN-Messager ;
-  6. comparaison sensible à la casse ;
-  7. un réseau désactivé peut toujours omettre son préfixe (D-05) ;
-  8. aucune normalisation, correction automatique ni priorité entre réseaux ;
-  9. aucune obligation de commencer par `!`.
+  5. préfixe exact `!am` réservé à ARN-Messager et interdit ;
+  6. comparaisons sensibles à la casse (`!AM` n'est pas réservé ; `!wa` et
+     `!WA` sont distincts) ;
+  7. un réseau désactivé peut toujours omettre son préfixe et ses autres
+     champs facultatifs (D-05) ;
+  8. aucune normalisation (ni `strip()`, ni conversion de casse, ni
+     normalisation Unicode), aucune correction automatique, aucune liste
+     supplémentaire de caractères interdits, aucune priorité entre réseaux ;
+  9. aucune obligation de commencer par `!` ; les préfixes partageant un
+     début commun sont admis lorsqu'ils sont distincts (`!wa`, `!wa2`).
+
+  Diagnostics : les règles 1, 2 et 5 produisent une erreur individuelle sur
+  le chemin `networks.<réseau>.command_prefix` ; les règles 3 et 4 produisent
+  une seule erreur transversale sur `networks` (E9bis-D03), uniquement
+  lorsque les deux préfixes sont présents et individuellement valides
+  (E9bis-D04).
 
   Erreurs agrégées dans `ConfigError` et messages sans valeur fournie (D-13)
   conservés ; autres règles d'E6 inchangées. `BridgeCommands` (E9) n'est pas
   modifié : la construction des commandes et leur autorisation restent deux
-  responsabilités distinctes.
-- **Tests** (deux réseaux activés et configurations monoréseau) :
+  responsabilités distinctes. La logique de reconnaissance des commandes du
+  bot historique n'est pas modifiée.
+- **Exclusions** : E9bis ne traite que les préfixes de commande et ne
+  constitue pas un durcissement général de la configuration. Restent hors
+  périmètre : clés YAML dupliquées (RES-E6-01), conversions implicites YAML
+  (RES-E6-02), autres chaînes composées uniquement d'espacements (part de
+  RES-E6-03 non couverte par ARB-E10-08 ; RES-E6-03 n'est pas clôturée),
+  caractères de contrôle de l'alphabet des codes (RES-E6-04), expressions
+  régulières vides (RES-E6-05), logique d'autorisation des utilisateurs
+  (E11), reconnaissance des ghost puppets (E11), conditions d'exécution des
+  invitations Matrix, logique métier d'E10, intégration Ansible du contrat
+  (Lot 5).
+- **Tests** : matrice minimale de comportements attendus (et non un test par
+  ligne). Pour les cas nominaux, toutes les autres exigences du schéma sont
+  supposées satisfaites. La colonne « Couverture existante » renvoie aux tests
+  d'E6 de `tests/unit/test_config_loader.py` (relevé du 2026-12-29 sur
+  `86515b7`), à ne pas dupliquer sans bénéfice concret.
 
-  | Configuration | Résultat |
-  |---|---|
-  | `!wa` et `!sg` | Acceptée |
-  | Deux préfixes identiques, réseaux activés | Rejetée |
-  | Deux préfixes identiques, un réseau désactivé | Rejetée |
-  | Réseau désactivé sans préfixe | Acceptée |
-  | `!wa` et `!wa2` | Acceptée |
-  | Préfixe contenant un espace | Rejetée |
-  | Préfixe contenant une tabulation | Rejetée |
-  | Préfixe contenant un saut de ligne | Rejetée |
-  | Préfixe contenant un autre caractère d'espacement | Rejetée |
-  | Préfixe constitué uniquement d'espacements | Rejetée |
-  | Préfixe `!am` | Rejetée |
-  | Préfixes distincts uniquement par la casse | Acceptée |
-  | Préfixe valide ne commençant pas par `!` | Acceptée |
+  | Cas | Configuration ou préfixe | Résultat | Couverture existante |
+  |---|---|---|---|
+  | P01 | WhatsApp `!wa`, Signal `!sg` | Accepté | Oui (`test_two_enabled_networks`, `test_contract_example_file_loads`) |
+  | P02 | WhatsApp seul, Signal désactivé sans préfixe | Accepté | Oui (`test_network_cases_accepted`, `test_disabled_network_keeps_absent_fields_absent`) |
+  | P03 | Signal seul, WhatsApp désactivé sans préfixe | Accepté | Partielle (`test_only_second_network_enabled` conserve le préfixe de WhatsApp) |
+  | P04 | Deux préfixes identiques, réseaux activés | Rejeté : une seule erreur d'unicité, chemin `networks` (E9bis-D03) | Non (accepté par E6) |
+  | P05 | Deux préfixes identiques, un réseau désactivé | Rejeté : une seule erreur d'unicité, chemin `networks` (E9bis-D03) | Non (accepté par E6) |
+  | P06 | `!wa` et `!wa2` | Accepté | Non |
+  | P07 | `!wa` et `!WA` | Accepté | Non |
+  | P08 | Préfixe sans caractère initial `!` | Accepté | Non |
+  | P09 | Préfixe exact `!am` | Rejeté : erreur individuelle ; avec `!sg` pour l'autre réseau, une seule erreur (E9bis-D04) | Non (accepté par E6) |
+  | P10 | Préfixe `!AM` | Accepté | Non |
+  | P11 | Chaîne vide | Rejeté | Partielle (réseau désactivé : `test_disabled_network_with_invalid_present_field_is_refused`) |
+  | P12 | Espace initial, interne ou final | Rejeté | Non (accepté par E6) |
+  | P13 | Tabulation | Rejeté | Non (accepté par E6) |
+  | P14 | Retour à la ligne | Rejeté | Non (accepté par E6) |
+  | P15 | Espace insécable U+00A0 | Rejeté | Non (accepté par E6) |
+  | P16 | Chaîne composée uniquement d'espacements | Rejeté | Non (accepté par E6) |
+  | P17 | Préfixe invalide fourni pour un réseau désactivé | Rejeté | Partielle (chaîne vide seulement) |
+  | P18 | Préfixe valide fourni pour un réseau désactivé | Accepté | Oui (`test_network_cases_accepted`) |
+  | P19 | Plusieurs erreurs simultanées | Erreurs agrégées et assainies : aucune valeur fournie dans les messages, valeurs des préfixes rejetés comprises, erreur d'unicité incluse | Mécanisme couvert pour E6 (`test_errors_are_aggregated_in_deterministic_order`, `test_errors_never_contain_provided_values`) ; erreurs de préfixe à couvrir |
+  | P20 | Deux préfixes identiques individuellement invalides (`!am` et `!am` ; deux préfixes identiques contenant un espacement) | Rejeté : deux erreurs individuelles, aucune erreur d'unicité (E9bis-D04) | Non |
+  | P21 | Deux préfixes identiques individuellement valides et un autre champ indépendant invalide (par exemple `networks.<réseau>.bot`) | Rejeté : erreur d'unicité sur `networks` et erreur du champ indépendant, agrégées (E9bis-D04) | Non |
+
+  Règles d'E6 dont la préservation est vérifiée : types stricts ; rejet des
+  valeurs `null` non autorisées ; distinction entre champ absent et champ
+  fourni ; absence de divulgation des valeurs rejetées ; mécanisme existant
+  d'agrégation des erreurs. Aucune nouvelle politique de validation des
+  champs étrangers aux préfixes.
 
   Tests historiques et tests E9 de construction des commandes conservés
   (les tests E9 construisent `NetworkConfig` directement, sans passer par le
-  chargeur : ils ne sont pas concernés).
-- **Validation** : suites complètes sous Python 3.12 et 3.14 avec `-W error` ;
-  couverture intégrale des nouvelles branches de validation ; aucune
+  chargeur : ils ne sont pas concernés). Le comportement de `BridgeCommands`
+  est préservé : les assertions, données, imports et comportements de
+  `tests/unit/test_mautrix.py` sont inchangés, seul le commentaire visé par
+  E9bis-D05 étant actualisé.
+- **Validation** (qualification à réaliser) : tests ciblés de la matrice
+  ci-dessus ; couverture à 100 % des nouvelles branches de validation
+  (`--cov=arn_messager.config --cov-branch`, forme du §7) ; non-régression de
+  la suite existante (633 tests à la dernière qualification rapportée) ;
+  suites complètes sous Python 3.12 et 3.14 avec `pytest -W error` et les
+  dépendances verrouillées par uv (commandes de référence du §7) ; aucune
   régression sur les configurations précédemment valides non concernées par
-  ARB-E10-08 ; aucune modification des dépendances ; audit indépendant avant
-  commit humain.
+  ARB-E10-08 (exemple du contrat runtime §12, `config.example.yml`,
+  `tests/fixtures/config-minimal.yml`) ; aucune modification des
+  dépendances ; audit indépendant avant commit humain.
+- **Critères d'acceptation** : chaque cas P01 à P21 produit le résultat
+  attendu, diagnostics compris (E9bis-D03, E9bis-D04) ; les règles 1 à 9 ci-dessus sont appliquées au chargement (code 2
+  en cas de rejet, S-06, S-16) ; les règles d'E6 hors périmètre, la
+  construction des commandes d'E9, les tests de caractérisation, la
+  journalisation d'E7 et les traductions d'E8 sont inchangés ; seuls les
+  trois fichiers prévus sont modifiés, dans les limites du tableau
+  « Fichiers » (commentaire uniquement pour `tests/unit/test_mautrix.py`).
+- **Condition de passage vers E10** : E9bis implémentée, qualifiée selon les
+  critères ci-dessus, auditée, commitée par le propriétaire (C9bis) et
+  validée par lui. Cette condition est nécessaire mais non suffisante : les
+  points résiduels R-01 et R-02 (§10.7.9) restent à arbitrer avant
+  l'implémentation des chemins concernés d'E10.
 - **Dépendances** : E6, E9.
 - **Commit** : C9bis.
 
@@ -1323,7 +1423,7 @@ humain.
 | C7 | `feat(logs): logging setup with secret redaction` | `logs.py`, `tests/security/test_logging.py` | `legacy` + `unit` + `security` |
 | C8 | `refactor(i18n): stateless translator` | `i18n.py`, tests | idem |
 | C9 | `refactor(mautrix): centralize bridge command strings per network` | `mautrix.py`, tests | idem |
-| C9bis | `feat(config): rejeter les préfixes de commande ambigus (E9bis)` | `src/arn_messager/config.py`, `tests/unit/test_config_loader.py` ; ARB-E10-08 | Toutes les suites ; table de tests E9bis |
+| C9bis | `feat(config): rejeter les préfixes de commande ambigus (E9bis)` | `src/arn_messager/config.py`, `tests/unit/test_config_loader.py`, `tests/unit/test_mautrix.py` (commentaire uniquement, E9bis-D05) ; ARB-E10-08, E9bis-D01 à E9bis-D05 | Toutes les suites ; table de tests E9bis |
 | C10 | `refactor: extract pure decision functions from callbacks` | `actions.py`, `decisions.py`, `tests/unit/test_decisions.py` ; `i18n.py` et `tests/unit/test_i18n_translator.py` limités au message de refus d'un bridge désactivé ; arbitrages ARB-E10-01 à ARB-E10-07 (§10.7) | Configuration de référence : `legacy` + `unit`, séquences identiques ; configurations monoréseau : seules les différences autorisées par le §10.7 (ARB-E10-01 à ARB-E10-07), testées ; prérequis : C9bis |
 | C11 | `fix: parse MXIDs and domains instead of suffix matching` | `decisions.py`, inversion des tests `legacy_defect` concernés (liste dans le corps du message) | `unit` + `security` ; `legacy` adapté |
 | C12 | `refactor: async Matrix gateway without blocking sleeps` | `matrix_gateway.py`, `tests/async/test_gateway.py`, garde-fou AST | Toutes les suites |
@@ -1356,7 +1456,7 @@ humain.
 | S-13 | Aucune fonctionnalité du Lot 3 introduite (pas de `!am code`, pas de PostgreSQL, niveau du propriétaire inchangé et paramétré) | Revue du diff |
 | S-14 | Les points d'extension du Lot 3 sont identifiés dans `decisions.py` et `config.py` | Revue |
 | S-15 | Aucun traitement ne produit de commande destinée à un bridge désactivé ; les opérations automatiques ignorées ne génèrent aucun délai associé ; les demandes explicites autorisées concernant un bridge désactivé produisent un refus internationalisé, sans autre effet de bord | Tests unitaires E10, tests asynchrones E12 lorsque pertinents, revue du code |
-| S-16 | Toute configuration contenant un préfixe de commande ambigu (vide, contenant un caractère d'espacement, égal au préfixe réservé `!am`, ou identique au préfixe d'un autre réseau, même désactivé) est rejetée au chargement (code 2), sans normalisation | Tests de configuration E9bis, revue du code |
+| S-16 | Toute configuration contenant un préfixe de commande ambigu (vide, contenant un caractère d'espacement au sens de `str.isspace()` (E9bis-D01), égal au préfixe réservé `!am`, ou identique au préfixe d'un autre réseau, même désactivé) est rejetée au chargement (code 2), sans normalisation | Tests de configuration E9bis, revue du code |
 
 ---
 
@@ -1407,7 +1507,7 @@ colonne « État » consigne la décision.
 | Commande technique d'un admin vers un réseau désactivé | Tranché : ARB-E10-05 (2026-12-03) | Préfixes configurés seulement ; refus si le préfixe est renseigné, non-reconnaissance sinon |
 | Invitation par un compte de bridge désactivé | Tranché : ARB-E10-06 (2026-12-03) | Chemin historique, commandes et délais exclusifs vers le bridge désactivé retirés |
 | Messages d'aide historiques | Tranché : ARB-E10-07 (2026-12-03) | Inchangés ; adaptation aux réseaux disponibles reportée au Lot 3 |
-| Préfixes ambigus | Décision validée : ARB-E10-08 ; implémentation non commencée (E9bis) | Prérequis d'E10 |
+| Préfixes ambigus | Décision validée : ARB-E10-08, précisée par E9bis-D01 à E9bis-D05 (2026-12-29) ; implémentation non commencée (E9bis) | Prérequis d'E10 ; restriction de configurations acceptées par E6 assumée sans changement de `runtime_contract_version` (E9bis-D02) |
 | R-01 : filtre historique `botusers` dans l'architecture à deux domaines (§10.7.9) | Point ouvert, à arbitrer | Bloque l'implémentation du chemin d'invitation par un compte de bridge en E10 |
 | R-02 : nécessité de la promotion du bot avant `!am <mxid>` lorsque WhatsApp est désactivé (§10.7.9) | Comportement fixé par ARB-E10-01 et ARB-E10-03 ; risque à accepter ou à vérifier | Vérification en intégration ; acceptation du risque par le propriétaire |
 | Réserves du chargeur de configuration RES-E6-01 à RES-E6-05 (E6) | Ouvertes ; RES-E6-01 à arbitrer, RES-E6-02 à RES-E6-05 durcissements facultatifs à arbitrer (consignées le 2026-12-29) | Aucun comportement modifié ; hors périmètre d'E9bis, sauf la part de RES-E6-03 couverte par ARB-E10-08 |
@@ -1543,6 +1643,14 @@ Les arbitrages suivants définissent les exceptions explicitement autorisées à
 | ARB-E10-06 | Invitation par un compte de bridge désactivé : chemin historique, avec ARB-E10-01 et ARB-E10-03. MXID renseigné et reconnu : chemin d'invitation par un compte de bridge ; MXID absent : chemin des autres invitations, sous les conditions historiques. Reconnexion WhatsApp et son délai conservés si WhatsApp est activé, supprimés sinon ; aucun `set-relay` vers un bridge désactivé ; actions et messages indépendants conservés ; aucun refus systématique ni redirection. | VALIDÉ — option A | E10 |
 | ARB-E10-07 | Messages d'aide historiques (`ask_im`, `ask_portal_admin`) conservés, même s'ils mentionnent un bridge désactivé ; adaptation dynamique reportée au Lot 3. | VALIDÉ — option A | E10 |
 | ARB-E10-08 | Préfixes ambigus rejetés au chargement : tout préfixe renseigné est non vide, sans caractère d'espacement, différent de `!am`, unique entre réseaux (réseaux désactivés compris), comparé en tenant compte de la casse ; aucune normalisation ni priorité ; pas d'obligation de commencer par `!` ; un réseau désactivé peut omettre son préfixe. Extension des règles d'E6. | VALIDÉ — option A | E9bis (C9bis) |
+
+Décisions d'application d'ARB-E10-08, validées le 2026-12-29 (option A) et
+détaillées à l'étape E9bis, sans modification du périmètre de l'arbitrage :
+E9bis-D01 (définition d'un caractère d'espacement par `str.isspace()`),
+E9bis-D02 (`runtime_contract_version` maintenu à `1`, RT-AM-069), E9bis-D03
+(erreur d'unicité unique sur `networks`), E9bis-D04 (comparaison d'unicité
+limitée aux préfixes présents et individuellement valides) et E9bis-D05
+(actualisation du seul commentaire obsolète de `tests/unit/test_mautrix.py`).
 
 #### 10.7.3 Source de vérité et responsabilités
 
@@ -1779,7 +1887,8 @@ Conditions restantes, dans l'ordre :
    l'implémentation des chemins concernés les points résiduels R-01 et R-02
    (§10.7.9).
 2 quater. Avant E10 : réaliser E9bis (C9bis, validation des préfixes,
-   ARB-E10-08) — non commencée.
+   ARB-E10-08) — décisions E9bis-D01 à E9bis-D05 validées le 2026-12-29 ;
+   implémentation non commencée.
 3. Avant E15 : trancher la notification de refus dans les salons chiffrés
    (P4).
 4. Avant la déclaration de fin du lot : disposer d'un Synapse local jetable
