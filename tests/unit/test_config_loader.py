@@ -714,3 +714,224 @@ def test_malformed_ipv6_url_from_yaml_text_is_sanitized(url):
     assert info.value.errors == (
         "matrix.homeserver_url : hôte ou port invalide",)
     assert_not_leaked(info.value, SENSITIVE)
+
+
+# ── Préfixes de commande (E9bis, ARB-E10-08, E9bis-D01 à D04) ────────────────
+# Matrice P01 à P21 du plan (étape E9bis) ; P02, P11, P17 et P18 sont aussi
+# couverts par les tests de réseaux d'E6 ci-dessus.
+DUPLICATE = "networks : préfixes de commande distincts attendus"
+EMPTY = "chaîne non vide attendue"
+SPACE = "préfixe sans caractère d'espacement attendu"
+RESERVED = "préfixe différent du préfixe réservé d'ARN-Messager attendu"
+PREFIX_SENTINEL = "PREFIXE_SENTINELLE_E9BIS"
+# Caractères d'espacement au sens de D01, pour l'interpréteur exécutant.
+SPACE_CHARS = [chr(code) for code in range(0x110000) if chr(code).isspace()]
+
+
+def prefix_error(network, message):
+    return f"networks.{network}.command_prefix : {message}"
+
+
+def with_prefixes(whatsapp, signal, *, signal_enabled=True):
+    """WhatsApp activé ; Signal activé (champs complets) ou désactivé
+    (préfixe seul). ``None`` : préfixe absent."""
+    data = minimal()
+    whatsapp_network = data["networks"]["whatsapp"]
+    if whatsapp is None:
+        del whatsapp_network["command_prefix"]
+    else:
+        whatsapp_network["command_prefix"] = whatsapp
+    signal_network = (dict(ENABLED_SIGNAL) if signal_enabled
+                      else {"enabled": False})
+    if signal is None:
+        signal_network.pop("command_prefix", None)
+    else:
+        signal_network["command_prefix"] = signal
+    data["networks"]["signal"] = signal_network
+    return data
+
+
+@pytest.mark.parametrize("whatsapp, signal", [
+    ("!wa", "!sg"),                 # P01
+    ("!wa", "!wa2"),                # P06 : début commun
+    ("!wa", "!WA"),                 # P07 : casse
+    ("wa", "sg"),                   # P08 : pas de « ! » initial
+    ("?w", "!sg"),                  # P08
+    ("!AM", "!sg"),                 # P10 : casse du préfixe réservé
+    ("!am2", "!AmX"),               # préfixe réservé comparé exactement
+    ("!wa\u200b", "!sg"),           # U+200B : non visé par D01
+    ("!wa\ufeff", "!wa"),           # U+FEFF : non visé par D01
+])
+def test_valid_distinct_prefixes_are_accepted_unchanged(whatsapp, signal):
+    networks = validate_config(with_prefixes(whatsapp, signal)).networks
+
+    assert networks["whatsapp"].command_prefix == whatsapp
+    assert networks["signal"].command_prefix == signal
+
+
+def test_whatsapp_only_with_signal_disabled_without_prefix():   # P02
+    networks = validate_config(
+        with_prefixes("!wa", None, signal_enabled=False)).networks
+
+    assert networks["whatsapp"].command_prefix == "!wa"
+    assert networks["signal"].command_prefix is None
+
+
+def test_signal_only_with_whatsapp_disabled_without_prefix():   # P03
+    data = with_prefixes(None, "!sg")
+    data["networks"]["whatsapp"] = {"enabled": False}
+
+    networks = validate_config(data).networks
+    assert networks["whatsapp"].enabled is False
+    assert networks["whatsapp"].command_prefix is None
+    assert networks["signal"].command_prefix == "!sg"
+
+
+def test_valid_prefix_on_disabled_network_is_kept():           # P18
+    networks = validate_config(
+        with_prefixes("!wa", "!sg", signal_enabled=False)).networks
+
+    assert networks["signal"].enabled is False
+    assert networks["signal"].command_prefix == "!sg"
+
+
+@pytest.mark.parametrize("prefix", ["!wa", "§é", "!am2"])
+def test_duplicate_prefixes_on_enabled_networks(prefix):        # P04
+    assert errors_of(with_prefixes(prefix, prefix)) == [DUPLICATE]
+
+
+def test_duplicate_prefix_on_disabled_signal():                 # P05
+    data = with_prefixes("!wa", "!wa", signal_enabled=False)
+
+    assert errors_of(data) == [DUPLICATE]
+
+
+def test_duplicate_prefix_on_disabled_whatsapp():               # P05
+    data = with_prefixes("!sg", "!sg")
+    data["networks"]["whatsapp"] = {"enabled": False, "command_prefix": "!sg"}
+
+    assert errors_of(data) == [DUPLICATE]
+
+
+INVALID_PREFIXES = [
+    ("", EMPTY),                    # P11
+    (" !wa", SPACE),                # P12 : initial
+    ("!w a", SPACE),                # P12 : interne
+    ("!wa ", SPACE),                # P12 : final
+    ("!w\ta", SPACE),               # P13
+    ("!w\na", SPACE),               # P14
+    ("!w\u00a0a", SPACE),           # P15
+    (" ", SPACE),                   # P16
+    (" \t\n\u00a0", SPACE),         # P16
+    ("!am", RESERVED),              # P09
+]
+
+
+@pytest.mark.parametrize("prefix, message", INVALID_PREFIXES)
+def test_invalid_prefix_on_enabled_network(prefix, message):
+    data = minimal()
+    data["networks"]["whatsapp"]["command_prefix"] = prefix
+
+    assert errors_of(data) == [prefix_error("whatsapp", message)]
+
+
+@pytest.mark.parametrize("prefix, message", INVALID_PREFIXES)
+def test_invalid_prefix_on_disabled_network(prefix, message):   # P17
+    data = with_prefixes("!wa", prefix, signal_enabled=False)
+
+    assert errors_of(data) == [prefix_error("signal", message)]
+
+
+@pytest.mark.parametrize("char", SPACE_CHARS,
+                         ids=[f"U+{ord(c):04X}" for c in SPACE_CHARS])
+def test_every_space_character_is_rejected(char):               # D01
+    data = minimal()
+    data["networks"]["whatsapp"]["command_prefix"] = f"!w{char}a"
+
+    assert errors_of(data) == [prefix_error("whatsapp", SPACE)]
+
+
+def test_space_characters_include_explicit_consequences_of_d01():
+    # U+001C à U+001F et U+0085 sont des espacements pour Python ; U+200B
+    # n'en est pas un.
+    assert {"\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\u00a0"} <= set(
+        SPACE_CHARS)
+    assert "\u200b" not in SPACE_CHARS
+
+
+def test_reserved_prefix_with_distinct_other_prefix():         # P09
+    assert errors_of(with_prefixes("!am", "!sg")) == [
+        prefix_error("whatsapp", RESERVED)]
+
+
+@pytest.mark.parametrize("prefix, message", [
+    ("!am", RESERVED),
+    ("!w a", SPACE),
+    ("", EMPTY),
+])
+def test_identical_invalid_prefixes_give_no_duplicate_error(    # P20
+        prefix, message):
+    assert errors_of(with_prefixes(prefix, prefix)) == [
+        prefix_error("whatsapp", message), prefix_error("signal", message)]
+
+
+def test_duplicate_detected_with_invalid_field_on_same_network():   # P21
+    data = with_prefixes("!wa", "!wa")
+    data["networks"]["signal"]["bot"] = "signalbot"
+
+    assert errors_of(data) == ["networks.signal.bot : MXID invalide",
+                               DUPLICATE]
+
+
+def test_duplicate_detected_with_invalid_enabled_flag():       # P21
+    data = with_prefixes("!wa", "!wa")
+    data["networks"]["signal"]["enabled"] = "yes"
+
+    assert errors_of(data) == ["networks.signal.enabled : booléen attendu",
+                               DUPLICATE]
+
+
+def test_duplicate_detected_with_independent_error_elsewhere():     # P21
+    data = with_prefixes("!wa", "!wa")
+    data["postgresql"]["port"] = 0
+
+    assert errors_of(data) == [
+        DUPLICATE, "postgresql.port : entier de 1 à 65535 attendu"]
+
+
+def test_prefix_errors_are_aggregated_with_other_errors():     # P19
+    data = with_prefixes(f"!{PREFIX_SENTINEL}", f"!{PREFIX_SENTINEL}")
+    data["runtime_contract_version"] = 2
+    data["postgresql"]["sslmode"] = PREFIX_SENTINEL
+
+    expected = [
+        "runtime_contract_version : entier égal à 1 attendu",
+        DUPLICATE,
+        "postgresql.sslmode : une des valeurs disable, allow, prefer, require, "
+        "verify-ca, verify-full attendue",
+    ]
+    assert errors_of(data) == expected
+    assert errors_of(copy.deepcopy(data)) == expected
+
+
+@pytest.mark.parametrize("whatsapp, signal", [
+    (f"!{PREFIX_SENTINEL}", f"!{PREFIX_SENTINEL}"),             # doublon
+    (f"!{PREFIX_SENTINEL} x", f"!{PREFIX_SENTINEL} x"),         # espacements
+    (f"{PREFIX_SENTINEL}\t", "!sg"),
+    ("!wa", f"\u00a0{PREFIX_SENTINEL}"),
+])
+def test_prefix_errors_never_contain_provided_values(whatsapp, signal):   # P19
+    with pytest.raises(ConfigError) as info:
+        validate_config(with_prefixes(whatsapp, signal))
+    assert_not_leaked(info.value, PREFIX_SENTINEL)
+
+
+def test_duplicate_prefixes_rejected_from_yaml_text():
+    # Chemin complet texte YAML → ConfigError (S-16).
+    text = MINIMAL.read_text(encoding="utf-8").replace(
+        "\nclaims:",
+        '  signal:\n    enabled: false\n    command_prefix: "!wa"\n\nclaims:', 1)
+
+    with pytest.raises(ConfigError) as info:
+        parse_config(text)
+    assert info.value.errors == (DUPLICATE,)

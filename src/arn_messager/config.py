@@ -13,6 +13,11 @@ Schéma normatif : contrat runtime, §3.1
 - Seules les valeurs par défaut du contrat sont appliquées : ``admins`` et
   ``technical_accounts`` vides, ``claims.identifier_alphabet`` et ``bot.*``.
   ``shared_number`` absent reste absent (``None``).
+- Préfixes de commande (E9bis, ARB-E10-08, E9bis-D01 à D04) : tout préfixe
+  renseigné est une chaîne non vide, sans caractère d'espacement au sens de
+  ``str.isspace()``, différente du préfixe réservé ; les préfixes présents et
+  individuellement valides sont distincts entre réseaux (une seule erreur sur
+  ``networks``). Aucune normalisation.
 """
 
 import re
@@ -38,6 +43,8 @@ DEFAULT_IDENTIFIER_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 DEFAULT_DISPLAY_NAME = "ARN-Messager"
 DEFAULT_LANG = "en_US"
 DEFAULT_DEVICE_NAME = "ARN-Messager"
+# Préfixe des commandes d'ARN-Messager, interdit aux bridges (ARB-E10-08).
+RESERVED_COMMAND_PREFIX = "!am"
 
 # Une clé inconnue n'est citée que si son nom est inoffensif.
 _DISPLAYABLE_KEY_RE = re.compile(r"[A-Za-z0-9_.-]{1,64}", re.ASCII)
@@ -231,6 +238,7 @@ def _networks(errors, data):
     if not any(isinstance(network, dict) and network.get("enabled") is True
                for network in section.values()):
         errors.append("networks : au moins un réseau activé attendu")
+    _check_distinct_prefixes(errors, section)
     if _INVALID in networks.values():
         return _INVALID
     return MappingProxyType(networks)
@@ -256,7 +264,7 @@ def _network(errors, value, name):
         "bot": _field(errors, value, "bot", path, _check_mxid,
                       required=required, default=None),
         "command_prefix": _field(errors, value, "command_prefix", path,
-                                 _check_nonempty_str, required=required,
+                                 _check_command_prefix, required=required,
                                  default=None),
         "puppet_regex": _field(errors, value, "puppet_regex", path,
                                _check_regex, required=required, default=None),
@@ -264,6 +272,28 @@ def _network(errors, value, name):
                                 _check_str, required=False, default=None),
     }
     return _build(NetworkConfig, values)
+
+
+def _check_distinct_prefixes(errors, section):
+    """Unicité des préfixes entre réseaux, désactivés compris (ARB-E10-08).
+
+    Seuls les préfixes présents et individuellement valides sont comparés
+    (E9bis-D04), à partir des valeurs fournies : la comparaison ne dépend pas
+    de la validité des autres champs des réseaux. Un doublon produit une
+    seule erreur, sur ``networks``, sans valeur (E9bis-D03).
+    """
+    prefixes = []
+    for name in NETWORK_NAMES:
+        network = section.get(name)
+        if not isinstance(network, dict):
+            continue
+        prefix = network.get("command_prefix")
+        if prefix is None or isinstance(_check_command_prefix(prefix),
+                                        _Rejected):
+            continue
+        prefixes.append(prefix)
+    if len(set(prefixes)) != len(prefixes):
+        errors.append("networks : préfixes de commande distincts attendus")
 
 
 def _claims(errors, data):
@@ -440,6 +470,21 @@ def _check_str(value):
 def _check_nonempty_str(value):
     if not isinstance(value, str) or not value:
         return _Rejected("chaîne non vide attendue")
+    return value
+
+
+def _check_command_prefix(value):
+    """Préfixe de commande d'un réseau (E6, ARB-E10-08, E9bis-D01).
+
+    Comparaisons exactes, sensibles à la casse ; aucune normalisation.
+    """
+    if not isinstance(value, str) or not value:
+        return _Rejected("chaîne non vide attendue")
+    if any(char.isspace() for char in value):
+        return _Rejected("préfixe sans caractère d'espacement attendu")
+    if value == RESERVED_COMMAND_PREFIX:
+        return _Rejected("préfixe différent du préfixe réservé d'ARN-Messager "
+                         "attendu")
     return value
 
 

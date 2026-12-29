@@ -121,7 +121,10 @@ def test_independent_instances_with_different_prefixes():
 
 
 def test_prefix_is_not_normalised():
-    # E6 accepte toute chaîne non vide ; le préfixe est repris tel quel.
+    # Le chargeur de configuration applique les restrictions d'E9bis
+    # (ARB-E10-08) ; ce test construit directement un NetworkConfig, sans
+    # chargeur, pour vérifier que BridgeCommands reprend le préfixe fourni
+    # tel quel, sans le normaliser.
     assert BridgeCommands(network("whatsapp", "!wa ")).ping() == "!wa  ping"
     assert BridgeCommands(network("whatsapp", "!WA")).ping() == "!WA ping"
 
