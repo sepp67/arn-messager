@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Date de rédaction | 2026-09-28 |
-| Dernière mise à jour | 2026-12-03 — consolidation documentaire finale avant E9bis et E10 (§10.7) |
+| Dernière mise à jour | 2026-12-29 — consolidation des réserves issues des journaux de reprise et corrections CONSOL-R1 (E6, E8, E16, §7, §7.6, §10.2, §10.8) |
 | Statut | Plan validé — **E0 à E9 validées et clôturées** ; **E9bis et E10 non commencées** ; arbitrages ARB-E10-01 à ARB-E10-08 validés ; consolidation documentaire en attente d'audit humain |
 | Commit analysé | `8705fa8840f2192ff270f795c17da695fd6f1c92` |
 | Branche analysée | `lot-2-refactorisation` (identique à `master` et `upstream/master`) |
@@ -27,6 +27,11 @@ commit `8705fa8`, sauf mention explicite de `upstream/testing`.
 | 2026-11-15 | Revue documentaire finale avant E6 : B-01 (formulation D-06 alignée sur D-06-C), B-02 (`owner < technical` règle générale, 50/100 valeurs de référence), B-03 (cas des réseaux désactivés et de `shared_number`) ; RT-AM-026 `CONFIRMED` ; états P1, §10.5, L2-AM-028, §2, §10.2 et §11 actualisés | Propriétaire |
 | 2026-12-03 | Arbitrages ARB-E10-01 à ARB-E10-03 validés (gestion des réseaux désactivés, §10.7), en réponse au point E9-A03 de l'audit indépendant d'E9 ; §2, §5.1, E10, E12, §7.2, §7.3, C10, S-15, §10.2 et §11 alignés ; points du §10.7.9 laissés ouverts | Propriétaire |
 | 2026-12-03 | Arbitrages ARB-E10-04 à ARB-E10-08 validés (option A) et corrections DOC-E10-01 à DOC-E10-04 ; points du §10.7.9 tranchés ; nouvelle étape E9bis et commit C9bis (validation des préfixes) ; S-16 ; contrat runtime §3.1, RT-AM-051 et §13 alignés ; points résiduels R-01 et R-02 consignés (§10.7.9) | Propriétaire |
+| 2026-12-03 | Références documentaires actualisées : cahier des charges, contrat runtime et préflight déplacés dans le dépôt `matrix-stack-docs` (`../8-matrix-stack-docs/`, révision `baffb5b`) ; §1.4 et §10.5 alignés ; contenu des exigences et arbitrages inchangé | Propriétaire |
+| 2026-12-03 | Identités Author et Committer corrigées dans les commits du Lot 2 de `5-arn-messager` et dans le commit initial de `matrix-stack-docs` : SHA réécrits, arbres, sujets et contenu inchangés ; `8705fa8` inchangé. Références actualisées (§1.4, §2, §10.2, §10.3, §10.7, §11) : E0 `18b98b3` à E9 `c8b14ef`, consolidation `0383462`, référentiel documentaire `baffb5b` | Propriétaire |
+| 2026-12-29 | Consolidation des réserves issues des journaux de reprise non versionnés (décisions CONSOL-01 à CONSOL-09) : réserves RES-E6-01 à RES-E6-05 (E6, §10.2), correction du commentaire de `pyproject.toml` reportée à E16, étude de faisabilité de l'environnement d'intégration (§7.6), écarts documentaires résiduels (§10.8). Aucune exigence, aucun arbitrage ni critère de sortie modifié ; aucune réserve résolue | Propriétaire |
+| 2026-12-29 | Corrections CONSOL-R1-01 à CONSOL-R1-06 : échéances de réexamen non ratifiées de RES-E6-02 à RES-E6-05 signalées comme propositions ; statut d'E9bis précisé dans RES-E6-03 ; §7.6 (isolation du réseau NAT, contrôles `ansible-inventory` et `--syntax-check`) ; noms des fichiers de tests d'E6 et E8 ; commandes uv de référence (§7) ; ECD-02 à ECD-05 corrigés dans le préflight, ECD-01 ouvert ; identifiants ANO-01 et ECD-01 à ECD-05 ratifiés. Aucune exigence, aucun arbitrage ni critère de sortie modifié | Propriétaire |
+| 2026-12-29 | Référence active du dépôt `matrix-stack-docs` actualisée (§1.4) : révision précédente `baffb5b`, nouvelle révision `d005f0a` (« docs: consolider le référentiel documentaire Matrix Stack »), qui consolide le contrat runtime (chemin relatif du plan), le README (dépôt Element Web) et le préflight (correction des écarts ECD-02 à ECD-05, §10.8). Aucune exigence normative modifiée ; mentions historiques de `baffb5b` conservées | Propriétaire |
 
 Les recommandations d'origine sont conservées dans les tableaux pour la
 traçabilité ; la colonne « État » ou la mention « Décision » indique ce qui a
@@ -104,9 +109,16 @@ de la configuration), mais n'en implémente aucun comportement.
 
 | Document | Emplacement | Rôle |
 |---|---|---|
-| Cahier des charges | `../cahier-des-charges-arn-messager.md` | Référence fonctionnelle normative (cité « cdc §N ») |
-| Contrat runtime (v4, fichier nommé v3) | `../CONTRACT-ARN-MESSAGER-RUNTIME-ANSIBLE-v3.md` | Interface image ↔ Ansible (cité « RT-AM-NNN ») |
-| Préflight croisé (v4, fichier nommé v3) | `../PREFLIGHT-CROISE-ARN-MESSAGER-ANSIBLE-v3.md` | Audit à vérifier (cité « PF-AM-NNN ») |
+| Cahier des charges | `../8-matrix-stack-docs/cahier-des-charges-arn-messager.md` | Référence fonctionnelle normative (cité « cdc §N ») |
+| Contrat runtime (v4, fichier nommé v3) | `../8-matrix-stack-docs/CONTRACT-ARN-MESSAGER-RUNTIME-ANSIBLE-v3.md` | Interface image ↔ Ansible (cité « RT-AM-NNN ») |
+| Préflight croisé (v4, fichier nommé v3) | `../8-matrix-stack-docs/PREFLIGHT-CROISE-ARN-MESSAGER-ANSIBLE-v3.md` | Audit à vérifier (cité « PF-AM-NNN ») |
+
+Depuis le 2026-12-03, ces trois documents sont versionnés dans le dépôt
+`matrix-stack-docs` (cloné dans `../8-matrix-stack-docs/`), source de
+référence des documents transversaux ; ils se trouvaient auparavant à la
+racine du projet. La préparation d'E9bis et d'E10 s'appuie sur la révision
+`d005f0a` de ce dépôt (« docs: consolider le référentiel documentaire
+Matrix Stack »).
 
 Les trois documents ont été lus intégralement. Ils ne sont pas modifiés par
 cette intervention (rédaction initiale du 2026-09-28). Ils ont depuis été
@@ -127,16 +139,16 @@ environnement de l'ancien poste compris, actualisation reportée).
 
 | Étape | Commit |
 |---|---|
-| E0 | `f224211` |
-| E1 | `28a6107` |
-| E2 | `ad1fa38` |
-| E3 | `88c0fad` |
-| E4 | `bef15c7` |
-| E5 | `874b50b` |
-| E6 | `a1b1fb7` |
-| E7 | `4fd0caa` |
-| E8 | `addffa3` |
-| E9 | `eef5f7b` |
+| E0 | `18b98b3` |
+| E1 | `5261169` |
+| E2 | `241cd14` |
+| E3 | `feb95df` |
+| E4 | `21233ad` |
+| E5 | `5da2b97` |
+| E6 | `8cc431b` |
+| E7 | `c2b3704` |
+| E8 | `b36a19a` |
+| E9 | `c8b14ef` |
 | E9bis | Non commencée |
 | E10 | Non commencée |
 
@@ -623,7 +635,7 @@ l'étape précédente passent.
 
 - **Objectif** : L2-AM-006, 014, 015, 028 (partie chemin).
 - **Fichiers** : `config.py`, `config.example.yml`,
-  `tests/unit/test_config.py`, `tests/fixtures/*.yml`.
+  `tests/unit/test_config_loader.py`, `tests/fixtures/*.yml`.
 - **Référence normative** : schéma et règles du contrat runtime §3.1
   (arbitrages D-01 à D-13, §10.6). Le plan ne les duplique pas.
 - **Modifications** : `yaml.safe_load` ; dataclasses figées `MatrixConfig`,
@@ -701,6 +713,24 @@ l'étape précédente passent.
   couvert par les règles de génération du contrat runtime §13.
 - **Dépendances** : E5.
 - **Commit** : C6.
+- **Réserves ouvertes** (consignées le 2026-12-29, CONSOL-01 et CONSOL-02) :
+  constats du rapport d'implémentation d'E6 (2026-11-15, « points normatifs
+  sur lesquels le contrat est muet ») et de l'audit indépendant d'E6,
+  vérifiés le 2026-12-29 sur le code de `8cc431b` (`config.py` inchangé
+  depuis) avec PyYAML 6.0.3. Leur consignation ne modifie aucun
+  comportement du chargeur. Elles sont hors du périmètre d'E9bis, à
+  l'exception de la part de RES-E6-03 déjà couverte par ARB-E10-08.
+  Seule l'échéance de RES-E6-01 a été fixée par le propriétaire
+  (CONSOL-01) ; les échéances de réexamen marquées « proposition » ne sont
+  pas ratifiées et ne créent aucune obligation.
+
+  | ID | Objet | Constat | Nature | Couverture existante | Statut et réexamen |
+  |---|---|---|---|---|---|
+  | RES-E6-01 | Clés YAML dupliquées | `yaml.safe_load` accepte les clés dupliquées, à tous les niveaux ; la dernière valeur écrase les précédentes sans erreur (exemple vérifié : une seconde clé `enabled: false` dans `networks.signal` désactive ce réseau). Le contrat §3.1 ne l'interdit pas ; un rejet demanderait un chargeur sur mesure. Origine : observation A-02 de l'audit indépendant d'E6, distincte de l'arbitrage A-02 du §10.1 (commandes historiques) | Comportement non spécifié par le contrat ; qualification (défaut ou comportement accepté) à arbitrer | Aucune | **Ouverte — arbitrage nécessaire**, avant la stabilisation définitive du chargeur de configuration. Consigne de l'audit : ne pas modifier le chargeur sur ce point avant arbitrage |
+  | RES-E6-02 | Booléens selon YAML 1.1 | PyYAML applique la résolution YAML 1.1 : `yes`, `no`, `on`, `off` non quotés sont lus comme des booléens, donc acceptés pour `networks.*.enabled` ; les mêmes mots entre guillemets sont refusés (« booléen attendu », déjà testé) | Durcissement facultatif ; comportement conforme au contrat actuel, muet sur ce point | Aucune | Ouverte — à arbitrer ; proposition de réexamen, non ratifiée : conjointement avec RES-E6-01 (comportements du parseur YAML et non des règles du §3.1) |
+  | RES-E6-03 | Chaînes composées uniquement d'espacements | « Non vide » est appliqué au sens strict : une chaîne faite seulement d'espaces est acceptée par les champs validés comme chaîne non vide (`networks.*.command_prefix`, `postgresql.host`, `postgresql.database`, `postgresql.user`, `bot.display_name`, `bot.device_name`) ; vérifié pour `command_prefix` et `bot.display_name` | Durcissement facultatif pour les champs autres que `command_prefix` | Pour `networks.*.command_prefix` : ARB-E10-08, dont l'implémentation est prévue en E9bis, non commencée (aucun caractère d'espacement dans un préfixe renseigné ; cas « préfixe constitué uniquement d'espacements » de la table E9bis). Cette partie n'est pas une réserve indépendante | Ouverte pour les autres champs — à arbitrer ; proposition de réexamen, non ratifiée : au plus tard à l'étape qui utilise chaque valeur (profil Matrix, E13 pour `device_name`, Lot 3 pour `postgresql.*`) |
+  | RES-E6-04 | Caractères de contrôle dans l'alphabet des codes | `claims.identifier_alphabet` exige au moins deux caractères ASCII distincts (D-04) : l'espace et les caractères de contrôle ASCII sont acceptés (vérifié) | Durcissement facultatif ; conforme à D-04 et au contrat §3.1 ; sans effet au Lot 2 | D-04 (règle actuelle) | Ouverte — à arbitrer ; proposition de réexamen, non ratifiée : avant la génération des identifiants (Lot 3) |
+  | RES-E6-05 | `puppet_regex` vide | `puppet_regex: ""` est accepté, l'expression étant compilable (vérifié) ; avec `re.fullmatch` sur le localpart (D-06, D-06-C), elle ne reconnaît aucun localpart valide | Durcissement facultatif ; sans effet tant que la reconnaissance des puppets n'est pas implémentée | D-06, D-06-C (règle d'application, E11) | Ouverte — à arbitrer ; proposition de réexamen, non ratifiée : avant E11 |
 
 ### E7 — Journalisation sans secrets
 
@@ -720,7 +750,7 @@ l'étape précédente passent.
 ### E8 — i18n sans état global
 
 - **Objectif** : L2-AM-023, 034.
-- **Fichiers** : `i18n.py`, `tests/unit/test_i18n.py`.
+- **Fichiers** : `i18n.py`, `tests/unit/test_i18n_translator.py`.
 - **Modifications** : `Translator(lang)` ; traductions reprises à l'identique ;
   nouvelle clé pour le message de refus (`:171`), paramétrée par les domaines
   autorisés ; suppression de `EXT_TO_LOCALE`, de `help` inutilisé et des
@@ -990,6 +1020,13 @@ l'étape précédente passent.
   `uv lock` et export de `requirements.txt` (D-08), après vérification
   qu'aucun import `dns` ne subsiste (`grep -rn "import dns" src/ tests/`
   vide).
+- **Nettoyage reporté** (CONSOL-03, 2026-12-29) : dans `pyproject.toml`,
+  le commentaire qui précède `dnspython`, « Utilisé seulement par la
+  découverte DNS, supprimée en E6. », est obsolète depuis D-08
+  (2026-11-15) : introduit en E4 (`21233ad`), il annonce une suppression en
+  E6, alors que `dnspython` reste nécessaire au script historique
+  (`import dns.resolver`) jusqu'à E16. Action attendue : supprimer ce
+  commentaire en même temps que la dépendance.
 - **Tests** : la suite `unit/async/security` reste verte ; les scénarios
   historiques y sont couverts (table de correspondance dans le message de
   commit).
@@ -1008,6 +1045,26 @@ l'étape précédente passent.
 ---
 
 ## 7. Stratégie de tests
+
+**Commandes de référence** (A-09, A-10 ; consignées le 2026-12-29,
+CONSOL-R1-05). Préparation des environnements et exécution des suites sous
+Python 3.12 (référence) et 3.14 (en parallèle) :
+
+```bash
+uv sync --python 3.12 --extra test --locked
+uv sync --python 3.14 --extra test --locked
+
+uv run --python 3.12 --extra test --locked pytest -W error
+uv run --python 3.14 --extra test --locked pytest -W error
+```
+
+Mesure de couverture des branches, sous la forme utilisée lors des
+qualifications d'E5 à E9 (modules ajustés à l'étape) :
+
+```bash
+uv run --python 3.12 --extra test --locked pytest -W error \
+    --cov=arn_messager.<module> --cov-branch
+```
 
 ### 7.1 Tests de caractérisation de l'existant (E3)
 
@@ -1126,6 +1183,104 @@ les serveurs de staging ou de production sans accord explicite.
 
 Ces tests doivent être réalisés avant la déclaration de fin du Lot 2 (critère
 S-10). Ils ne l'ont pas été à la date de ce document.
+
+#### Environnement d'intégration envisagé — étude de faisabilité
+
+Consignée le 2026-12-29 (CONSOL-04) à partir de l'étude en lecture seule du
+2026-11-06, complétée le 2026-11-07. **Il s'agit d'une étude de
+faisabilité, et non d'une preuve de déploiement** : aucune VM n'a été
+créée, aucun playbook exécuté, aucun test I-1 à I-9 réalisé. S-10 n'est pas
+satisfait.
+
+*Contexte et environnement envisagé* (cadre fixé par le propriétaire) :
+poste de développement unique (TUXEDO, Ubuntu, 64 Go de RAM) ; VM
+KVM/libvirt sur le réseau NAT de libvirt ; dimensionnement initial
+4 vCPU, 8 Go de RAM, 40 Go de disque ; déploiement par Ansible en
+réutilisant `6-ansible-role-matrix-stack` ; Synapse et sa base PostgreSQL
+seulement ; fédération hors périmètre ; tests de fédération et de
+préproduction sur la stack de test existante du réseau local.
+
+*Faits vérifiés* :
+
+| Fait | Vérification |
+|---|---|
+| Le rôle déploie un composant par play selon `matrix_component` (`postgres`, `synapse_users`, `synapse_bridges`, `bridges`) | `tasks/main.yml` du rôle, révision `0a00118` (2026-11-06, revérifié le 2026-12-29) |
+| Le rôle cible Debian 12 (`meta/main.yml`) et installe Docker depuis le dépôt Debian de Docker | `meta/main.yml`, `tasks/install_docker.yml` (2026-12-29) |
+| Valeurs par défaut : `matrix_bridges_enabled: false`, `matrix_federation_enabled: true`, `matrix_synapse_version: "latest"`, `matrix_postgres_version: "16"`, `docker_bind_address: "0.0.0.0"` | `defaults/main.yml` (2026-12-29) |
+| Element Web, Element Call et Keycloak ne font pas partie du rôle (OIDC désactivé par défaut) | Lecture du rôle (2026-11-06) |
+| Poste, le 2026-11-06 : `/dev/kvm` présent, `qemu-system-x86` installé, libvirt absent ; `ansible-core` 2.20.1 et collections `community.docker`, `community.general`, `community.postgresql` installées ; `ansible-lint` et `yamllint` absents | Relevé du 2026-11-06 |
+| Poste, le 2026-12-29 : `virsh` et `virt-install` présents, service `libvirtd` actif, `/dev/kvm` présent, `ansible-core` 2.20.1 | Relevé du 2026-12-29 ; l'installation de libvirt est postérieure à l'étude |
+| L'exemple staging du rôle référence pour PostgreSQL l'adresse de l'exemple production | Anomalie ANO-01 consignée dans le `README.md` du dépôt 6 (2026-12-29) |
+
+*Conclusions d'analyse statique* (lecture du code, non confirmées par une
+exécution) :
+
+- aucune modification du rôle n'est indispensable pour déployer Synapse
+  et PostgreSQL sur une seule VM Debian 12 : même hôte dans les groupes
+  `matrix_db` et `matrix_users`, plays `postgres` puis `synapse_users`,
+  aucun hôte dans `matrix_bridges` ;
+- `matrix_postgres_host` doit valoir l'adresse de la VM et non
+  `127.0.0.1` (dans le conteneur Synapse, `127.0.0.1` désigne le
+  conteneur) ; une seule base, `synapse_users` ;
+- avec `synapse_users`, les secrets du Synapse des bridges ne sont pas lus ;
+  secrets nécessaires : superutilisateur et utilisateur PostgreSQL, trois
+  secrets `matrix_users_*` ;
+- reverse proxy, DNS et TLS ne sont pas nécessaires : accès direct en HTTP
+  à `http://<IP NAT>:8008` depuis le poste ; variables proposées :
+  `matrix_federation_enabled: false`, versions d'images épinglées,
+  `server_name` propre à l'intégration (domaine en `.test`),
+  inventaire et vault propres, sans copie des exemples staging ;
+- sans fédération, tous les comptes partagent le même domaine :
+  l'autorisation par domaine avec un second serveur réel (C-01, C-21)
+  n'est pas testable sur cette VM ; pour I-5, le compte non autorisé est
+  simulé par la configuration du bot.
+
+*Hypothèses et propositions* (non validées) : réinitialisation par
+snapshots libvirt (S0 système, S1 stack déployée, S2 comptes de test) ;
+VM créée par `virt-install` et cloud-init ; réservation DHCP d'une adresse
+fixe ; comptes de test créés par l'API d'administration de Synapse
+(administrateur, compte ordinaire du bot, deux utilisateurs), mots de passe
+hors dépôts ; levée des limites de débit par l'API d'administration (à
+vérifier sur la version épinglée) ; salon chiffré d'I-6 créé avec
+l'événement d'état `m.room.encryption` ; harnais d'intégration (fixtures,
+provisionnement des comptes) dans `5-arn-messager`, le bot tournant depuis
+le poste ; règle de pare-feu dans la VM bloquant le réseau local
+(souhaitable). Modifications souhaitables, non indispensables, du rôle 6,
+toutes soumises à accord : corriger l'exemple staging, variable de
+configuration additionnelle de Synapse, adresse d'écoute propre à
+PostgreSQL, prise en charge d'Ubuntu pour Docker.
+
+*Limitations et risques non vérifiés* : le port PostgreSQL est publié sur
+l'interface de la VM (`docker_bind_address: 0.0.0.0`) ; il est susceptible
+d'être joignable depuis le poste et depuis tout autre système disposant
+d'une connectivité vers la VM, notamment d'autres VM du même réseau
+virtuel : le NAT de libvirt ne garantit pas à lui seul l'isolation entre
+les VM de ce réseau. L'accessibilité réelle dépend de la configuration
+réseau et du filtrage ; cette isolation reste à vérifier opérationnellement.
+Cohabitation des règles de pare-feu de Docker et de libvirt sur le poste
+non contrôlée ; un invité Ubuntu demanderait une modification du rôle.
+
+*Validations opérationnelles restant à effectuer* : réseau NAT libvirt
+actif et transfert réseau vérifié ; VM de base joignable par Ansible ;
+chargement de l'inventaire (`ansible-inventory -i INVENTORY --list`) et
+syntaxe du playbook (`ansible-playbook -i INVENTORY PLAYBOOK
+--syntax-check`), deux contrôles statiques qui ne prouvent pas le bon
+fonctionnement du déploiement ; isolation réseau effective de la VM et de
+PostgreSQL ; déploiement des plays `postgres` et `synapse_users` ;
+`GET /_matrix/client/versions` → 200 depuis le poste ; création des comptes
+de test ; puis exécution d'I-1 à I-9 après E13 et E14, avec résultats
+consignés (S-10).
+
+*Questions ouvertes* :
+
+1. Emplacement de l'inventaire d'intégration : dépôt 6
+   (`examples/inventories/integration/`, avec accord), dépôt 5 (par exemple
+   `tests/integration/infra/`) ou dépôt d'infrastructure externe.
+2. Sort des quatre modifications souhaitables du rôle 6 : engager,
+   reporter ou écarter.
+3. Préparation du poste : l'installation de libvirt, ouverte le
+   2026-11-07, est constatée le 2026-12-29 ; la configuration du réseau NAT
+   et de la VM reste à décider.
 
 ### 7.7 Tests Mautrix reportés avant le Lot 3 (PF-AM-006, PF-AM-007)
 
@@ -1246,7 +1401,7 @@ colonne « État » consigne la décision.
 | Serveur Synapse de test local non disponible | TO_VALIDATE | Sans lui, S-10 ne peut pas être satisfait ; le Lot 2 ne peut alors pas être déclaré terminé |
 | Codes de sortie (RT-AM-013) | CONFIRMED dans le contrat (2026-11-15) | Codes 0/1/2/3 (§10.4) |
 | Incohérences documentaires (fichiers nommés v3, contenu v4 ; « cdc v2 » sans numéro dans le cdc) | Harmonisation effectuée pour v3/v4 (2026-11-15 : noms conservés, version par le titre interne, RT-AM-069 corrigé) ; « cdc v2 » toujours sans numéro dans le cdc | Aucun impact technique ; numérotation du cdc à décider lors d'une prochaine révision |
-| Harmonisation du contrat avant E6 (P1, §10.5) | Effectuée le 2026-11-15 ; E6 réalisée depuis (`a1b1fb7`) | — |
+| Harmonisation du contrat avant E6 (P1, §10.5) | Effectuée le 2026-11-15 ; E6 réalisée depuis (`8cc431b`) | — |
 | Gestion des réseaux désactivés (E9-A03) | Décisions validées le 2026-12-03 : ARB-E10-01 à ARB-E10-03 (§10.7) | Exceptions arbitrées à l'iso-fonctionnalité d'E10 pour les configurations monoréseau |
 | Erreur historiquement préfixée WhatsApp, WhatsApp désactivé | Tranché : ARB-E10-04 (2026-12-03) | Aucun message dans le salon, erreur journalisée ; absence de retour utilisateur acceptée (limite UX du Lot 2) |
 | Commande technique d'un admin vers un réseau désactivé | Tranché : ARB-E10-05 (2026-12-03) | Préfixes configurés seulement ; refus si le préfixe est renseigné, non-reconnaissance sinon |
@@ -1255,6 +1410,8 @@ colonne « État » consigne la décision.
 | Préfixes ambigus | Décision validée : ARB-E10-08 ; implémentation non commencée (E9bis) | Prérequis d'E10 |
 | R-01 : filtre historique `botusers` dans l'architecture à deux domaines (§10.7.9) | Point ouvert, à arbitrer | Bloque l'implémentation du chemin d'invitation par un compte de bridge en E10 |
 | R-02 : nécessité de la promotion du bot avant `!am <mxid>` lorsque WhatsApp est désactivé (§10.7.9) | Comportement fixé par ARB-E10-01 et ARB-E10-03 ; risque à accepter ou à vérifier | Vérification en intégration ; acceptation du risque par le propriétaire |
+| Réserves du chargeur de configuration RES-E6-01 à RES-E6-05 (E6) | Ouvertes ; RES-E6-01 à arbitrer, RES-E6-02 à RES-E6-05 durcissements facultatifs à arbitrer (consignées le 2026-12-29) | Aucun comportement modifié ; hors périmètre d'E9bis, sauf la part de RES-E6-03 couverte par ARB-E10-08 |
+| Écarts documentaires résiduels (§10.8) | Consignés le 2026-12-29 : ECD-01 ouvert (notification en salon chiffré, avant E15) ; ECD-02 à ECD-05 corrigés documentairement le 2026-12-29 | Aucun impact technique ; aucune exigence modifiée |
 
 Aucun point n'est `BLOCKING` au sens d'un empêchement technique. E0 à E9
 sont réalisées. E9bis précède obligatoirement E10. E10 peut porter sur la
@@ -1272,7 +1429,7 @@ avec les priorités P0 à P3 des constats du §4.)
 
 | ID | Orientation | Rattachement dans ce plan | État |
 |---|---|---|---|
-| P1 | Harmonisation du contrat runtime | §10.5 ; S-12 | Acceptée — harmonisation effectuée le 2026-11-15 (§10.5, §10.6) et validée ; E6 réalisée (`a1b1fb7`) ; alignements ultérieurs au §10.7 (DOC-E10-01) |
+| P1 | Harmonisation du contrat runtime | §10.5 ; S-12 | Acceptée — harmonisation effectuée le 2026-11-15 (§10.5, §10.6) et validée ; E6 réalisée (`8cc431b`) ; alignements ultérieurs au §10.7 (DOC-E10-01) |
 | P2 | Session Matrix persistante dans `/data/session/` | E13 ; I-1, I-2, I-3 ; S-08 | Acceptée — non résolue |
 | P3 | Anti-rejeu des événements au redémarrage | L2-AM-021 ; E14 ; I-4 | Acceptée — non résolue |
 | P4 | Salons chiffrés : aucune commande traitée | L2-AM-024 ; E15 ; I-6 | Acceptée — non résolue ; la notification de refus reste à trancher (voir E15) |
@@ -1294,7 +1451,7 @@ Implémentation en E14 ; vérification par les tests CLI, I-3, I-7 et I-8.
 ### 10.5 Harmonisation du contrat runtime avant E6
 
 Exigence fixée en E0 (2026-11-06) : le contrat runtime
-(`../CONTRACT-ARN-MESSAGER-RUNTIME-ANSIBLE-v3.md`, titre interne v4) devait
+(`../8-matrix-stack-docs/CONTRACT-ARN-MESSAGER-RUNTIME-ANSIBLE-v3.md`, titre interne v4) devait
 être harmonisé **avant le démarrage d'E6**, et non en fin de lot, pour
 refléter :
 
@@ -1344,7 +1501,7 @@ utilisateurs) n'est pas utilisé. Règle normative : contrat runtime §3.1.
 
 ### 10.7 Arbitrages préalables à E10 — Gestion des réseaux désactivés
 
-Arbitrages validés par le propriétaire le 2026-12-03, après la clôture d'E9 (`eef5f7b`), à la suite du point de vigilance E9-A03.
+Arbitrages validés par le propriétaire le 2026-12-03, après la clôture d'E9 (`c8b14ef`), à la suite du point de vigilance E9-A03.
 
 > **Statut des sous-sections** (ajout de consolidation, 2026-12-03) :
 > - *Décisions validées* : ARB-E10-01 à ARB-E10-08 (§10.7.2) et les règles
@@ -1556,6 +1713,29 @@ Aucune redirection, valeur par défaut, nouvelle règle d'autorisation ou modifi
 
 La compatibilité effective des commandes avec les versions déployées de Mautrix reste à vérifier avant le Lot 3 (PF-AM-007, RT-AM-055).
 
+### 10.8 Écarts documentaires résiduels
+
+Consignés le 2026-12-29 (CONSOL-07) à l'issue de l'audit des contradictions
+documentaires relevées lors de la reprise du 2026-11-06 (identifiants
+d'origine C-01 à C-16 du journal de reprise, **distincts des scénarios de
+caractérisation C-01 à C-25 du §7.1**). Les contradictions résolues ou
+couvertes par une décision ultérieure ne sont pas reprises ici. Ce
+registre consigne des constats ; il ne vaut ni décision ni correction. La
+correction des documents de `matrix-stack-docs` nécessite l'accord
+explicite du propriétaire. Identifiants ECD-01 à ECD-05 et destination de ce
+registre ratifiés par le propriétaire le 2026-12-29 (CONSOL-R1-06). ECD-02 à
+ECD-05 ont été corrigés documentairement le 2026-12-29 dans le préflight
+(CONSOL-R1-03), sans modification des exigences ; le constat d'origine est
+conservé ci-dessous pour la traçabilité.
+
+| ID | Origine | Constat | Référence actuelle | Statut |
+|---|---|---|---|---|
+| ECD-01 | C-03 | Le préflight (PF-AM-011, §9 ; case cochée du §10) et l'étape E15 (« Modifications », « Tests ») décrivent l'envoi d'un message de refus explicite dans un salon chiffré, alors que les instructions du projet interdisent de promettre une notification lisible sans validation technique | E15 « Point ouvert (P4) » ; §10.3 P4 ; §11, condition 3 | **Ouvert** — notification à trancher avant E15 (P4) ; seul le non-traitement des commandes est acquis ; PF-AM-011 non modifié |
+| ECD-02 | C-10 | Le préflight (§0, §9) indique PF-AM-001 « toujours ouvert » côté bot, alors que le plan le considère résolu (historique Git présent) | §2.1 ; §10.2 (PF-AM-001 CONFIRMED) | **Corrigé documentairement** le 2026-12-29 : préflight §0 (constat historique conservé, résolution ajoutée) et §9 (PF-AM-001 résolu côté bot, clos) |
+| ECD-03 | C-11 | Le préflight (§2) dénombre 4 appels `time.sleep()` ; le plan en relève 7 | §4.1 (L2-AM-012) ; §4.2 (« Infirmés ou corrigés ») | **Corrigé documentairement** le 2026-12-29 : préflight §2, 7 occurrences au commit `8705fa8` (lignes 138, 173, 206, 212, 214, 216, 285) |
+| ECD-04 | C-12 | Le préflight (§2, §8) présente `logger.debug(resp)` comme une fuite de token ; le plan établit que cette ligne n'est atteinte qu'avec une réponse d'erreur sans token | §4.1 (L2-AM-018) ; §4.2 | **Corrigé documentairement** le 2026-12-29 : préflight §2 (chemin d'erreur sans token, risque général de la journalisation brute maintenu) et §8 (traitement en E7, vérifications différées en E14) |
+| ECD-05 | C-14 | Le préflight (§10, « Avant Lot 2 ») laisse non cochée la case « PF-AM-008, PF-AM-009 planifiés », alors que le plan les planifie (attentes asynchrones, journalisation) | E7, E12 ; §4.1 (L2-AM-012, L2-AM-018) | **Corrigé documentairement** le 2026-12-29 : préflight §10, case cochée pour la seule planification (PF-AM-009 en E7, réalisée ; PF-AM-008 en E12, non commencée) |
+
 ---
 
 ## 11. Verdict final
@@ -1566,7 +1746,7 @@ Justification :
 
 - À la rédaction, le dépôt réel correspondait exactement à la référence
   auditée (`8705fa8`), avec son historique. Le Lot 2 en est parti : E0 à E9
-  sont commitées (`f224211` à `eef5f7b`, §2), E10 n'est pas commencée.
+  sont commitées (`18b98b3` à `c8b14ef`, §2), E10 n'est pas commencée.
 - À l'état initial audité, le code était petit (462 lignes, un seul
   fichier, `arn-messager.py`) ; cette description ne reflète pas l'état
   actuel après E0–E9 (package `src/arn_messager/`, tests, outillage). Tous
@@ -1591,7 +1771,7 @@ Conditions restantes, dans l'ordre :
    CI (E17).
 2. Avant E6 : harmoniser le contrat runtime (§10.5) et documenter les valeurs
    par défaut de `bot.*` (A-04) — réalisé le 2026-11-15 (§10.5, §10.6) ;
-   E6 réalisée depuis (`a1b1fb7`).
+   E6 réalisée depuis (`8cc431b`).
 2 bis. Avant E11 : préciser la liste de domaines utilisée pour reconnaître
    les puppets — levée le 2026-11-15 par D-06-C (§10.6).
 2 ter. Avant E10 : décider de la gestion des réseaux désactivés — levée le

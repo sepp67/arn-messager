@@ -2,8 +2,17 @@
 
 Lire d'abord `../CLAUDE.md` si présent, puis `docs/PLAN-LOT-2-REFACTORISATION.md` et les trois documents communs cités par ce plan. Si les fichiers parents sont absents (clone autonome), demander les documents nécessaires avant toute décision architecturale.
 
+## Documents transversaux
+Le dépôt Git `matrix-stack-docs` (cloné dans `../8-matrix-stack-docs/`) est la source de référence des documents transversaux ; ils ne sont pas dupliqués dans ce dépôt :
+- `../8-matrix-stack-docs/cahier-des-charges-arn-messager.md` ;
+- `../8-matrix-stack-docs/CONTRACT-ARN-MESSAGER-RUNTIME-ANSIBLE-v3.md` (titre interne v4) ;
+- `../8-matrix-stack-docs/PREFLIGHT-CROISE-ARN-MESSAGER-ANSIBLE-v3.md` (titre interne v4).
+Toute modification de ces documents se fait dans ce dépôt, avec l'accord explicite du propriétaire.
+
 ## Lot en cours
-Branche `lot-2-refactorisation`, base validée `8705fa8`. Ne pas fusionner `upstream/testing` ; ses changements peuvent être étudiés individuellement. Étape E0 : arbitrages approuvés, à consigner formellement ; démarrer ensuite E1 et suivre E1→E17 dans l'ordre, avec validation humaine à chaque étape.
+Branche `lot-2-refactorisation`, base validée `8705fa8`. Ne pas fusionner `upstream/testing` ; ses changements peuvent être étudiés individuellement.
+
+État : E0 à E9 terminées et commitées ; E9bis préparée mais non démarrée ; E10 non démarrée. E9bis est obligatoire avant E10. Les points résiduels R-01 et R-02 (§10.7.9 du plan) restent ouverts et doivent être arbitrés avant l'implémentation des chemins concernés. Suivre les étapes dans l'ordre du plan, avec validation humaine à chaque étape. Le plan `docs/PLAN-LOT-2-REFACTORISATION.md` est la source de référence pour l'état d'avancement détaillé (§2) et les arbitrages (§10).
 
 ## Arbitrages validés A-01 à A-08
 - A-01 : conserver la base `8705fa8`.
@@ -26,8 +35,8 @@ Conserver les secrets hors YAML et des logs. Authentification non interactive, r
 - Exécuter les tests prévus, conserver les résultats et indiquer les tests non exécutés.
 - Ne pas déclarer le Lot 2 terminé avant les tests d'intégration sur Synapse jetable prévus au plan.
 
-## Documentation à harmoniser
-Avant E6 : corriger la contradiction du contrat runtime entre `/data/config.yml` (RT-AM-014 proposé) et `/config/config.yml` (décision validée), préciser `bot.*`, les clés inconnues et les codes de sortie. Les modifications des documents communs nécessitent une validation explicite.
+## Harmonisation documentaire
+L'harmonisation du contrat runtime prévue avant E6 (chemin `/config/config.yml`, section `bot.*`, clés inconnues, codes de sortie) a été réalisée le 2026-11-15 (§10.5 et §10.6 du plan). Les modifications des documents communs nécessitent une validation explicite.
 
 ## Gouvernance Git du dépôt
 
