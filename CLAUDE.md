@@ -1,5 +1,7 @@
 # ARN-Messager — instructions du dépôt Python
 
+Ce fichier complète `~/.claude/CLAUDE.md` (méthodologie METH-01 à METH-06) et `../CLAUDE.md` (instructions communes du projet Matrix Stack). Il ne contient que les contraintes propres à ARN-Messager ; les règles de gouvernance, de cycle de travail, de qualification, de rapport et de Git y sont définies et ne sont pas répétées ici.
+
 Lire d'abord `../CLAUDE.md` si présent, puis `docs/PLAN-LOT-2-REFACTORISATION.md` et les trois documents communs cités par ce plan. Si les fichiers parents sont absents (clone autonome), demander les documents nécessaires avant toute décision architecturale.
 
 ## Documents transversaux
@@ -9,10 +11,16 @@ Le dépôt Git `matrix-stack-docs` (cloné dans `../8-matrix-stack-docs/`) est l
 - `../8-matrix-stack-docs/PREFLIGHT-CROISE-ARN-MESSAGER-ANSIBLE-v3.md` (titre interne v4).
 Toute modification de ces documents se fait dans ce dépôt, avec l'accord explicite du propriétaire.
 
+## Suivi et rapports
+- Point de reprise et registre des décisions : `~/Lavallee/Qualification/5-arn-messager/STATUS.md` et `DECISIONS.md`. Ils renvoient au plan, qui reste la source de référence pour l'avancement (§2), les critères des étapes (§6), les arbitrages (§10) et les réserves (E6, §10.2, §10.8).
+- Les nouveaux rapports sont conservés dans `~/Lavallee/Qualification/5-arn-messager/`, à partir de la préparation d'E10 (E9B-REPRISE-02).
+- Les rapports antérieurs restent dans `../../2-projet-matrix-stack-audits/` (CONSOL-2026-12-29, E9bis) ; ils ne sont ni migrés ni dupliqués.
+- Langue : le plan du Lot 2 et les documents existants restent en français ; les nouveaux rapports techniques sont en anglais ; les messages de commit sont en anglais (E9B-REPRISE-03).
+
 ## Lot en cours
 Branche `lot-2-refactorisation`, base validée `8705fa8`. Ne pas fusionner `upstream/testing` ; ses changements peuvent être étudiés individuellement.
 
-État : E0 à E9 terminées et commitées ; E9bis préparée mais non démarrée ; E10 non démarrée. E9bis est obligatoire avant E10. Les points résiduels R-01 et R-02 (§10.7.9 du plan) restent ouverts et doivent être arbitrés avant l'implémentation des chemins concernés. Suivre les étapes dans l'ordre du plan, avec validation humaine à chaque étape. Le plan `docs/PLAN-LOT-2-REFACTORISATION.md` est la source de référence pour l'état d'avancement détaillé (§2) et les arbitrages (§10).
+État : E0 à E9bis terminées, commitées et publiées (E9bis : C9bis `498de81`, documentation `8f72266`) ; E10 non commencée et non autorisée. Les points résiduels R-01 et R-02 (§10.7.9 du plan) restent ouverts et doivent être arbitrés avant l'implémentation des chemins concernés. Suivre les étapes dans l'ordre du plan, avec validation humaine à chaque étape.
 
 ## Arbitrages validés A-01 à A-08
 - A-01 : conserver la base `8705fa8`.
@@ -24,15 +32,19 @@ Branche `lot-2-refactorisation`, base validée `8705fa8`. Ne pas fusionner `upst
 - A-07 : supprimer `arn-messager.py` à la fin du Lot 2, une fois le nouveau point d'entrée et les tests validés.
 - A-08 : rejeter les clés YAML inconnues ; erreur de configuration explicite (sortie 2).
 
+Les arbitrages ultérieurs (A-09, A-10, D-01 à D-13, ARB-E10-01 à 08, E9bis-D01 à D05) sont consignés au §10 et à la section E9bis du plan, et indexés dans `DECISIONS.md`.
+
 ## Frontières du Lot 2
 Refactoriser, sécuriser et tester le comportement historique ; ne pas implémenter les codes de revendication, antichambres, migrations PostgreSQL, droits du propriétaire à 50, image Docker, déploiement Ansible ou pilote. Préparer les interfaces nécessaires sans activer de comportement du Lot 3.
 
 Conserver les secrets hors YAML et des logs. Authentification non interactive, réutilisation du token vérifié, réauthentification bornée, gestion du SIGTERM et absence de rejeu d'événements. Dépendances E2EE exclues du Lot 2 ; aucune commande traitée dans un salon chiffré. Ne pas supposer que le bot peut expliquer son refus dans un salon chiffré sans test réel.
 
+Ne pas modifier `arn-messager.py`, les tests `legacy` ni les dépendances sans autorisation.
+
 ## Exécution et validation
 - Lire les critères exacts de chaque étape E1–E17 dans le plan ; ne pas anticiper une étape ultérieure.
 - D'abord tests de caractérisation, puis changements contrôlés ; distinguer comportements historiques et défauts de sécurité à corriger explicitement.
-- Exécuter les tests prévus, conserver les résultats et indiquer les tests non exécutés.
+- Commandes de test (plan §7) : `uv run --python 3.12 --extra test --locked pytest -W error`, puis la même commande avec `--python 3.14`. Les scripts qui importent le paquet sans l'installer nécessitent `PYTHONPATH=src`.
 - Ne pas déclarer le Lot 2 terminé avant les tests d'intégration sur Synapse jetable prévus au plan.
 
 ## Harmonisation documentaire
