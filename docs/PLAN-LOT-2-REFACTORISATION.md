@@ -3,8 +3,8 @@
 | Champ | Valeur |
 |---|---|
 | Date de rédaction | 2026-09-28 |
-| Dernière mise à jour | 2026-12-29 — consolidation documentaire préalable à E9bis (E9bis.3 : E9bis, §9, §10.2, §10.7.2, §11 ; complément E9bis.3-R1 : E9bis, §8, §10.2, §10.7.2, §11 ; référence `matrix-stack-docs` `5ce0ef2`, §1.4) |
-| Statut | Plan validé — **E0 à E9 validées et clôturées** ; **E9bis et E10 non commencées** ; arbitrages ARB-E10-01 à ARB-E10-08 et décisions E9bis-D01 à E9bis-D05 validés ; implémentation d'E9bis non autorisée à cette date ; consolidation documentaire en attente de validation humaine |
+| Dernière mise à jour | 2026-12-30 — consolidation finale d'E9bis après C9bis (`498de81`) : en-tête, §2, E6 (RES-E6-03), E9bis, E14, §8, §10.2, §11 |
+| Statut | Plan validé — **E0 à E9 validées et clôturées** ; **E9bis techniquement terminée, qualifiée et commitée** (C9bis `498de81`), consolidation documentaire finale soumise à validation humaine ; après cette validation : 11 étapes terminées sur 19 (57,9 %) ; **E10 non commencée et non autorisée** ; arbitrages ARB-E10-01 à ARB-E10-08 et décisions E9bis-D01 à E9bis-D05 validés |
 | Commit analysé | `8705fa8840f2192ff270f795c17da695fd6f1c92` |
 | Branche analysée | `lot-2-refactorisation` (identique à `master` et `upstream/master`) |
 | Verdict | **GO LOT 2 SOUS CONDITIONS** (voir section 11) |
@@ -35,6 +35,7 @@ commit `8705fa8`, sauf mention explicite de `upstream/testing`.
 | 2026-12-29 | Décisions E9bis-D01 (caractère d'espacement défini par `str.isspace()`) et E9bis-D02 (`runtime_contract_version` maintenu à `1`, restriction assumée pendant la construction du contrat) validées (option A) ; consolidation documentaire préalable à E9bis (E9bis.3) : statut, décisions, règles, exclusions, matrice de qualification P01 à P19, critères d'acceptation et condition de passage vers E10 (E9bis) ; S-16, §10.2, §10.7.2 et §11 alignés ; contrat runtime §3.1, RT-AM-051, RT-AM-069 et §13 alignés. ARB-E10-08 inchangé ; implémentation d'E9bis non commencée ; aucune réserve clôturée | Propriétaire |
 | 2026-12-29 | Décisions E9bis-D03 (erreur d'unicité unique sur le chemin `networks`), E9bis-D04 (comparaison d'unicité limitée aux préfixes présents et individuellement valides, agrégation E6 inchangée) et E9bis-D05 (actualisation du seul commentaire obsolète de `tests/unit/test_mautrix.py`) validées (option A) ; complément documentaire E9bis.3-R1 : registre des décisions, fichiers autorisés, diagnostics, matrice (P04, P05, P09, P19 complétés ; P20 et P21 ajoutés), critères d'acceptation d'E9bis ; C9bis (§8), §10.2, §10.7.2 et §11 alignés. Contrat runtime non modifié ; implémentation d'E9bis non commencée | Propriétaire |
 | 2026-12-29 | Référence active du dépôt `matrix-stack-docs` actualisée (§1.4) après le commit humain du contrat runtime consolidé (E9bis-D01, E9bis-D02) : révision précédente `d005f0a`, nouvelle révision `5ce0ef2` (« docs: préciser la validation des préfixes de commande (E9bis-D01, E9bis-D02) »). Aucune exigence normative modifiée ; mentions historiques de `d005f0a` conservées | Propriétaire |
+| 2026-12-30 | Consolidation finale d'E9bis (E9bis.5-R1) : C9bis `498de81` (2026-12-29, 3 fichiers, +271/−2) enregistré ; qualification (713 tests sous Python 3.12.16 et 3.14.4, 633 tests de référence préservés, 80 cas ajoutés, `config.py` couvert à 100 %, 122 branches, P01 à P21) ; arbitrages E9bis.5-AUD-01 (option A ; AUD-E9B-OBS-01 et AUD-E9B-OBS-02), E9B-REPRISE-01 à E9B-REPRISE-03 (option A) ; qualification du code de sortie 2 et de l'arrêt avant connexion Matrix reportée à E14 ; partie `command_prefix` de RES-E6-03 traitée. §2, E6, E9bis, E14, §8, §10.2 et §11 alignés. S-06, S-16 et autres réserves inchangés ; E10 non autorisée | Propriétaire |
 
 Les recommandations d'origine sont conservées dans les tableaux pour la
 traçabilité ; la colonne « État » ou la mention « Décision » indique ce qui a
@@ -137,8 +138,8 @@ Les sous-sections 2.1 à 2.6 décrivent l'**état initial audité** lors de la
 rédaction (2026-09-28), conservé pour la traçabilité (chemin et
 environnement de l'ancien poste compris, actualisation reportée).
 
-**État du Lot 2 au 2026-12-03** (relevé par `git log` sur
-`lot-2-refactorisation`) :
+**État du Lot 2 au 2026-12-03, ligne E9bis actualisée le 2026-12-30** (relevé
+par `git log` sur `lot-2-refactorisation`) :
 
 | Étape | Commit |
 |---|---|
@@ -152,8 +153,8 @@ environnement de l'ancien poste compris, actualisation reportée).
 | E7 | `c2b3704` |
 | E8 | `b36a19a` |
 | E9 | `c8b14ef` |
-| E9bis | Non commencée |
-| E10 | Non commencée |
+| E9bis | `498de81` (C9bis) — qualifiée ; consolidation documentaire finale soumise à validation humaine |
+| E10 | Non commencée ; non autorisée |
 
 ### 2.1 Commit, branche, working tree
 
@@ -731,7 +732,7 @@ l'étape précédente passent.
   |---|---|---|---|---|---|
   | RES-E6-01 | Clés YAML dupliquées | `yaml.safe_load` accepte les clés dupliquées, à tous les niveaux ; la dernière valeur écrase les précédentes sans erreur (exemple vérifié : une seconde clé `enabled: false` dans `networks.signal` désactive ce réseau). Le contrat §3.1 ne l'interdit pas ; un rejet demanderait un chargeur sur mesure. Origine : observation A-02 de l'audit indépendant d'E6, distincte de l'arbitrage A-02 du §10.1 (commandes historiques) | Comportement non spécifié par le contrat ; qualification (défaut ou comportement accepté) à arbitrer | Aucune | **Ouverte — arbitrage nécessaire**, avant la stabilisation définitive du chargeur de configuration. Consigne de l'audit : ne pas modifier le chargeur sur ce point avant arbitrage |
   | RES-E6-02 | Booléens selon YAML 1.1 | PyYAML applique la résolution YAML 1.1 : `yes`, `no`, `on`, `off` non quotés sont lus comme des booléens, donc acceptés pour `networks.*.enabled` ; les mêmes mots entre guillemets sont refusés (« booléen attendu », déjà testé) | Durcissement facultatif ; comportement conforme au contrat actuel, muet sur ce point | Aucune | Ouverte — à arbitrer ; proposition de réexamen, non ratifiée : conjointement avec RES-E6-01 (comportements du parseur YAML et non des règles du §3.1) |
-  | RES-E6-03 | Chaînes composées uniquement d'espacements | « Non vide » est appliqué au sens strict : une chaîne faite seulement d'espaces est acceptée par les champs validés comme chaîne non vide (`networks.*.command_prefix`, `postgresql.host`, `postgresql.database`, `postgresql.user`, `bot.display_name`, `bot.device_name`) ; vérifié pour `command_prefix` et `bot.display_name` | Durcissement facultatif pour les champs autres que `command_prefix` | Pour `networks.*.command_prefix` : ARB-E10-08, dont l'implémentation est prévue en E9bis, non commencée (aucun caractère d'espacement dans un préfixe renseigné ; cas « préfixe constitué uniquement d'espacements » de la table E9bis). Cette partie n'est pas une réserve indépendante | Ouverte pour les autres champs — à arbitrer ; proposition de réexamen, non ratifiée : au plus tard à l'étape qui utilise chaque valeur (profil Matrix, E13 pour `device_name`, Lot 3 pour `postgresql.*`) |
+  | RES-E6-03 | Chaînes composées uniquement d'espacements | « Non vide » est appliqué au sens strict : une chaîne faite seulement d'espaces est acceptée par les champs validés comme chaîne non vide (`networks.*.command_prefix`, `postgresql.host`, `postgresql.database`, `postgresql.user`, `bot.display_name`, `bot.device_name`) ; vérifié pour `command_prefix` et `bot.display_name` | Durcissement facultatif pour les champs autres que `command_prefix` | Pour `networks.*.command_prefix` : ARB-E10-08 et E9bis-D01, implémentés et qualifiés par C9bis (`498de81`, 2026-12-29) : aucun caractère d'espacement dans un préfixe renseigné (cas P12 à P16 de la table E9bis). Cette partie n'est pas une réserve indépendante | Ouverte pour les autres champs — à arbitrer ; proposition de réexamen, non ratifiée : au plus tard à l'étape qui utilise chaque valeur (profil Matrix, E13 pour `device_name`, Lot 3 pour `postgresql.*`) |
   | RES-E6-04 | Caractères de contrôle dans l'alphabet des codes | `claims.identifier_alphabet` exige au moins deux caractères ASCII distincts (D-04) : l'espace et les caractères de contrôle ASCII sont acceptés (vérifié) | Durcissement facultatif ; conforme à D-04 et au contrat §3.1 ; sans effet au Lot 2 | D-04 (règle actuelle) | Ouverte — à arbitrer ; proposition de réexamen, non ratifiée : avant la génération des identifiants (Lot 3) |
   | RES-E6-05 | `puppet_regex` vide | `puppet_regex: ""` est accepté, l'expression étant compilable (vérifié) ; avec `re.fullmatch` sur le localpart (D-06, D-06-C), elle ne reconnaît aucun localpart valide | Durcissement facultatif ; sans effet tant que la reconnaissance des puppets n'est pas implémentée | D-06, D-06-C (règle d'application, E11) | Ouverte — à arbitrer ; proposition de réexamen, non ratifiée : avant E11 |
 
@@ -776,12 +777,15 @@ l'étape précédente passent.
 
 ### E9bis — Durcissement de la validation des préfixes
 
-- **Statut** (2026-12-29) : décisions préalables validées par le propriétaire
-  (ARB-E10-08 le 2026-12-03, E9bis-D01 à E9bis-D05 le 2026-12-29) ;
-  consolidation documentaire préalable effectuée (E9bis.3, complétée par
-  E9bis.3-R1). L'implémentation
-  n'est pas autorisée à cette date et n'est pas commencée. La qualification,
-  l'audit indépendant et la validation humaine finale restent à réaliser.
+- **Statut** (2026-12-30) : techniquement terminée, qualifiée et commitée
+  (C9bis `498de81`, 2026-12-29). Décisions validées par le propriétaire :
+  ARB-E10-08 (2026-12-03), E9bis-D01 à E9bis-D05 (2026-12-29),
+  E9bis.5-AUD-01 et E9B-REPRISE-01 à 03 (option A). Consolidation
+  documentaire préalable : E9bis.3, E9bis.3-R1, E9bis.3-R2. Consolidation
+  documentaire finale (E9bis.5-R1) soumise à validation humaine ; la
+  validation de son rapport et la qualification de son commit documentaire
+  clôturent E9bis, sans étape administrative supplémentaire. Résultats :
+  rubrique « Résultats » ci-dessous.
 - **Objectif** : appliquer ARB-E10-08 (§10.7) ; empêcher les ambiguïtés de
   reconnaissance des commandes avant l'extraction des décisions ; résoudre le
   point de vigilance E9-A01 (audit indépendant d'E9) dans le périmètre des
@@ -919,11 +923,50 @@ l'étape précédente passent.
   journalisation d'E7 et les traductions d'E8 sont inchangés ; seuls les
   trois fichiers prévus sont modifiés, dans les limites du tableau
   « Fichiers » (commentaire uniquement pour `tests/unit/test_mautrix.py`).
+- **Résultats** (C9bis, enregistrés le 2026-12-30) :
+  - *Commit* : `498de8183aadd96cc45b2a758b34f1abf7d76613`, réalisé par le
+    propriétaire le 2026-12-29 (parent `fc178ca`) ; `src/arn_messager/config.py`
+    (+46/−1), `tests/unit/test_config_loader.py` (+221/−0),
+    `tests/unit/test_mautrix.py` (+4/−1, commentaire uniquement) ; 3
+    fichiers, 271 insertions, 2 suppressions. Le contenu de C9bis est
+    identique, octet pour octet, au diff d'implémentation qualifié en
+    E9bis.4 (vérification de Claude, E9bis.5-R1). ARB-E10-08 et E9bis-D01 à
+    E9bis-D05 sont implémentés ; `runtime_contract_version` reste égal à `1`.
+  - *Tests exécutés par Claude* (E9bis.4, `pytest -W error`, dépendances
+    verrouillées) : 633 tests de référence réussis avant modification ; 713
+    tests réussis après modification sous Python 3.12.16 et 3.14.4 (codes
+    retour 0), dont les 633 tests de référence, inchangés, et 80 cas
+    ajoutés ; aucun skip, xfail ni avertissement ; P01 à P21 démontrés ;
+    `config.py` couvert à 100 % des lignes et des branches (122 branches).
+    Autocontrôle de Claude : 20 PASS, 0 WARN, 0 FAIL. Preuves :
+    `2-projet-matrix-stack-audits/E9bis/E9bis.4/`.
+  - *Audit communiqué par ChatGPT* (E9bis.5) : 9 PASS, 1 WARN, 0 FAIL ;
+    observations AUD-E9B-OBS-01 et AUD-E9B-OBS-02.
+  - *Validations du propriétaire* : E9bis.5-AUD-01, option A (acceptation de
+    l'audit ; AUD-E9B-OBS-01 : calcul exhaustif de `SPACE_CHARS` à la
+    collecte des tests conservé sans correction ; AUD-E9B-OBS-02 :
+    qualification effective du code de sortie 2 reportée à E14, exigence
+    maintenue ; commit C9bis autorisé) ; qualification post-commit de C9bis
+    communiquée : 11 PASS, 0 WARN, 0 FAIL. E9B-REPRISE-01, option A
+    (références des dépôts 6 `4eaf923` et 7 `5cdb620`, commits du
+    propriétaire) ; E9B-REPRISE-02, option A (E9bis terminée dans
+    l'organisation documentaire historique ; nouvelle organisation sous
+    `~/Lavallee/Qualification/` à initialiser lors de la préparation d'E10,
+    après autorisation) ; E9B-REPRISE-03, option A (futurs messages de commit
+    en anglais, historique Git inchangé).
+  - *S-06 et S-16* : qualifiés au niveau du chargeur, c'est-à-dire le rejet
+    de la configuration au chargement et la levée de `ConfigError`, sans
+    valeur divulguée. Ne sont pas qualifiés à ce stade, au niveau du
+    processus : la traduction de `ConfigError` en code de sortie 2 et l'arrêt
+    avant toute connexion Matrix, reportés à E14 (AUD-E9B-OBS-02). Les
+    exigences S-06 et S-16 sont inchangées.
 - **Condition de passage vers E10** : E9bis implémentée, qualifiée selon les
   critères ci-dessus, auditée, commitée par le propriétaire (C9bis) et
   validée par lui. Cette condition est nécessaire mais non suffisante : les
   points résiduels R-01 et R-02 (§10.7.9) restent à arbitrer avant
-  l'implémentation des chemins concernés d'E10.
+  l'implémentation des chemins concernés d'E10. E10 n'est pas autorisée à
+  la date du 2026-12-30 ; son démarrage exige une autorisation explicite du
+  propriétaire.
 - **Dépendances** : E6, E9.
 - **Commit** : C9bis.
 
@@ -1091,7 +1134,10 @@ l'étape précédente passent.
   codes de sortie 0, 1, 2 et 3 (§10.4) ; objet d'état (dernière synchronisation
   réussie).
 - **Tests** : configuration invalide → code 2 ; échec d'authentification →
-  code 3 ; événements de la synchronisation initiale non traités ; `SIGTERM`
+  code 3 ; qualification reportée d'E9bis (AUD-E9B-OBS-02, S-06, S-16) :
+  traduction de `ConfigError` en code de sortie 2, et arrêt du processus
+  avant toute connexion Matrix en présence d'une configuration invalide,
+  préfixes ambigus d'E9bis compris ; événements de la synchronisation initiale non traités ; `SIGTERM`
   simulé → `client.close()` appelé.
 - **Commit** : C14.
 
@@ -1423,7 +1469,7 @@ humain.
 | C7 | `feat(logs): logging setup with secret redaction` | `logs.py`, `tests/security/test_logging.py` | `legacy` + `unit` + `security` |
 | C8 | `refactor(i18n): stateless translator` | `i18n.py`, tests | idem |
 | C9 | `refactor(mautrix): centralize bridge command strings per network` | `mautrix.py`, tests | idem |
-| C9bis | `feat(config): rejeter les préfixes de commande ambigus (E9bis)` | `src/arn_messager/config.py`, `tests/unit/test_config_loader.py`, `tests/unit/test_mautrix.py` (commentaire uniquement, E9bis-D05) ; ARB-E10-08, E9bis-D01 à E9bis-D05 | Toutes les suites ; table de tests E9bis |
+| C9bis | `feat(config): rejeter les préfixes de commande ambigus (E9bis)` | `src/arn_messager/config.py`, `tests/unit/test_config_loader.py`, `tests/unit/test_mautrix.py` (commentaire uniquement, E9bis-D05) ; ARB-E10-08, E9bis-D01 à E9bis-D05 ; réalisé : `498de81` (2026-12-29) | Toutes les suites ; table de tests E9bis |
 | C10 | `refactor: extract pure decision functions from callbacks` | `actions.py`, `decisions.py`, `tests/unit/test_decisions.py` ; `i18n.py` et `tests/unit/test_i18n_translator.py` limités au message de refus d'un bridge désactivé ; arbitrages ARB-E10-01 à ARB-E10-07 (§10.7) | Configuration de référence : `legacy` + `unit`, séquences identiques ; configurations monoréseau : seules les différences autorisées par le §10.7 (ARB-E10-01 à ARB-E10-07), testées ; prérequis : C9bis |
 | C11 | `fix: parse MXIDs and domains instead of suffix matching` | `decisions.py`, inversion des tests `legacy_defect` concernés (liste dans le corps du message) | `unit` + `security` ; `legacy` adapté |
 | C12 | `refactor: async Matrix gateway without blocking sleeps` | `matrix_gateway.py`, `tests/async/test_gateway.py`, garde-fou AST | Toutes les suites |
@@ -1507,7 +1553,7 @@ colonne « État » consigne la décision.
 | Commande technique d'un admin vers un réseau désactivé | Tranché : ARB-E10-05 (2026-12-03) | Préfixes configurés seulement ; refus si le préfixe est renseigné, non-reconnaissance sinon |
 | Invitation par un compte de bridge désactivé | Tranché : ARB-E10-06 (2026-12-03) | Chemin historique, commandes et délais exclusifs vers le bridge désactivé retirés |
 | Messages d'aide historiques | Tranché : ARB-E10-07 (2026-12-03) | Inchangés ; adaptation aux réseaux disponibles reportée au Lot 3 |
-| Préfixes ambigus | Décision validée : ARB-E10-08, précisée par E9bis-D01 à E9bis-D05 (2026-12-29) ; implémentation non commencée (E9bis) | Prérequis d'E10 ; restriction de configurations acceptées par E6 assumée sans changement de `runtime_contract_version` (E9bis-D02) |
+| Préfixes ambigus | Décision validée : ARB-E10-08, précisée par E9bis-D01 à E9bis-D05 (2026-12-29) ; implémentée et qualifiée (C9bis `498de81`) ; code de sortie 2 qualifié en E14 (AUD-E9B-OBS-02) | Prérequis d'E10 ; restriction de configurations acceptées par E6 assumée sans changement de `runtime_contract_version` (E9bis-D02) |
 | R-01 : filtre historique `botusers` dans l'architecture à deux domaines (§10.7.9) | Point ouvert, à arbitrer | Bloque l'implémentation du chemin d'invitation par un compte de bridge en E10 |
 | R-02 : nécessité de la promotion du bot avant `!am <mxid>` lorsque WhatsApp est désactivé (§10.7.9) | Comportement fixé par ARB-E10-01 et ARB-E10-03 ; risque à accepter ou à vérifier | Vérification en intégration ; acceptation du risque par le propriétaire |
 | Réserves du chargeur de configuration RES-E6-01 à RES-E6-05 (E6) | Ouvertes ; RES-E6-01 à arbitrer, RES-E6-02 à RES-E6-05 durcissements facultatifs à arbitrer (consignées le 2026-12-29) | Aucun comportement modifié ; hors périmètre d'E9bis, sauf la part de RES-E6-03 couverte par ARB-E10-08 |
@@ -1887,8 +1933,9 @@ Conditions restantes, dans l'ordre :
    l'implémentation des chemins concernés les points résiduels R-01 et R-02
    (§10.7.9).
 2 quater. Avant E10 : réaliser E9bis (C9bis, validation des préfixes,
-   ARB-E10-08) — décisions E9bis-D01 à E9bis-D05 validées le 2026-12-29 ;
-   implémentation non commencée.
+   ARB-E10-08) — réalisée : C9bis `498de81` (2026-12-29), qualifiée ;
+   consolidation documentaire finale soumise à validation humaine. E10 reste
+   soumise à une autorisation explicite du propriétaire.
 3. Avant E15 : trancher la notification de refus dans les salons chiffrés
    (P4).
 4. Avant la déclaration de fin du lot : disposer d'un Synapse local jetable
