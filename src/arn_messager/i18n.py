@@ -39,6 +39,9 @@ _CATALOG = {
         # Nouvelle clé (L2-AM-034) : remplace le message français codé en
         # dur de arn-messager.py:171.
         "not_sole_allowed_member": "Only the room admin is allowed to run commands to bridge this room, when there are no other members {allowed_domains}",
+        # New key (E10, ARB-E10-02, plan §10.7.5): refusal of an explicit
+        # request for a disabled bridge.
+        "bridge_disabled": "The {network} bridge is disabled. Please contact your administrator.",
     },
     "fr_FR": {
         "ask_portal_admin": "Pour ajouter votre contact à ce groupe, tapez '!am' suivi de son identifiant Matrix. Exemple: !am @libremax:{example_instance} . Tapez help pour plus d'info",
@@ -53,6 +56,7 @@ _CATALOG = {
         "invited": "{user} a été invité.",
         "permission_denied": "Seuls les administrateurs de salon peuvent m'inviter",
         "not_sole_allowed_member": "Seul l'admin du salon est autorisé.e à lancer des commandes pour bridger le salon, lorsqu'il n'y a pas d'autres membres {allowed_domains}",
+        "bridge_disabled": "Le bridge {network} est désactivé. Consultez votre administrateur.",
     },
 }
 

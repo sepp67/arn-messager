@@ -27,6 +27,9 @@ from arn_messager.i18n import (
 KEPT_KEYS = ("ask_portal_admin", "ask_im", "signal_missing_bridge", "invited",
              "permission_denied")
 NEW_KEY = "not_sole_allowed_member"
+# E10 (ARB-E10-02, plan §10.7.5) ; adaptation de test_catalog_keys
+# explicitement autorisée par le plan (DOC-E10-04).
+BRIDGE_DISABLED_KEY = "bridge_disabled"
 
 
 def historical_refusal(legacy_script):
@@ -60,7 +63,8 @@ def test_kept_translations_are_identical_to_historical(legacy, lang, key):
 def test_catalog_keys(legacy, lang):
     historical = set(legacy.module.TRANSLATIONS[lang])
     assert historical - set(TRANSLATIONS[lang]) == {"help"}
-    assert set(TRANSLATIONS[lang]) - historical == {NEW_KEY}
+    assert set(TRANSLATIONS[lang]) - historical == {NEW_KEY,
+                                                    BRIDGE_DISABLED_KEY}
 
 
 @pytest.mark.parametrize("lang, expected", [
@@ -269,3 +273,38 @@ def test_import_has_no_side_effect_and_no_runtime_dependency():
                 for node in ast.walk(ast.parse(module_source()))
                 if isinstance(node, (ast.Import, ast.ImportFrom))}
     assert imported == {"types"}
+
+
+# ── E10. Refus d'un bridge désactivé (ARB-E10-02, plan §10.7.5) ─────────────
+@pytest.mark.parametrize("lang, network, expected", [
+    ("fr_FR", "WhatsApp",
+     "Le bridge WhatsApp est désactivé. Consultez votre administrateur."),
+    ("fr_FR", "Signal",
+     "Le bridge Signal est désactivé. Consultez votre administrateur."),
+    ("en_US", "WhatsApp",
+     "The WhatsApp bridge is disabled. Please contact your administrator."),
+    ("en_US", "Signal",
+     "The Signal bridge is disabled. Please contact your administrator."),
+])
+def test_bridge_disabled_reference_messages(lang, network, expected):
+    assert Translator(lang).translate(BRIDGE_DISABLED_KEY,
+                                      network=network) == expected
+
+
+def test_bridge_disabled_catalog_texts():
+    assert TRANSLATIONS["fr_FR"][BRIDGE_DISABLED_KEY] == (
+        "Le bridge {network} est désactivé. Consultez votre administrateur.")
+    assert TRANSLATIONS["en_US"][BRIDGE_DISABLED_KEY] == (
+        "The {network} bridge is disabled. Please contact your "
+        "administrator.")
+
+
+def test_bridge_disabled_requires_network_parameter():
+    with pytest.raises(KeyError):
+        Translator("fr_FR").translate(BRIDGE_DISABLED_KEY)
+
+
+def test_bridge_disabled_unknown_language_falls_back_to_en_us():
+    assert Translator("de_DE").translate(BRIDGE_DISABLED_KEY,
+                                         network="Signal") == (
+        "The Signal bridge is disabled. Please contact your administrator.")

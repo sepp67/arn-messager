@@ -3,8 +3,8 @@
 | Champ | Valeur |
 |---|---|
 | Date de rédaction | 2026-09-28 |
-| Dernière mise à jour | 2026-12-31 — consolidation des décisions résiduelles Q-E10-01 à Q-E10-04 et E10-DOC-01 (E10-PREP-01.2-R1) : en-tête, §1.4, E10, E11, E12, E15, E17, §7.2, §7.6 (I-10), §10.2, §10.7, §10.9, §11 ; alignement de la référence `matrix-stack-docs` sur `fb804ba` (E10-PREP-01.2-R2) : §1.4, §10.9.5 ; précédente : 2026-12-30, E10-ARCH-01 à E10-ARCH-06 (E10-PREP-01.2) |
-| Statut | Plan validé — **E0 à E9bis validées et clôturées** (11 étapes sur 19, 57,9 %) ; E9bis clôturée et publiée (C9bis `498de81`, commit documentaire `8f72266`) ; **architecture d'E10 validée** (E10-ARCH-01 à E10-ARCH-06, 2026-12-30 ; décisions résiduelles Q-E10-01 à Q-E10-04 et E10-DOC-01, §10.9) ; **E10 non commencée, implémentation non autorisée** ; arbitrages ARB-E10-01 à ARB-E10-08 et décisions E9bis-D01 à E9bis-D05 validés |
+| Dernière mise à jour | 2027-01-01 — alignement sur l'implémentation d'E10 (E10-R1 : D-E10-1 à D-E10-3, AUD-E10-TYPE, AUD-E10-W2, IC-3, IC-6) : en-tête, §3, §5.1, E10, E12 ; précédente : 2026-12-31 — consolidation des décisions résiduelles Q-E10-01 à Q-E10-04 et E10-DOC-01 (E10-PREP-01.2-R1) : en-tête, §1.4, E10, E11, E12, E15, E17, §7.2, §7.6 (I-10), §10.2, §10.7, §10.9, §11 ; alignement de la référence `matrix-stack-docs` sur `fb804ba` (E10-PREP-01.2-R2) : §1.4, §10.9.5 ; précédente : 2026-12-30, E10-ARCH-01 à E10-ARCH-06 (E10-PREP-01.2) |
+| Statut | Plan validé — **E0 à E9bis validées et clôturées** (11 étapes sur 19, 57,9 %) ; E9bis clôturée et publiée (C9bis `498de81`, commit documentaire `8f72266`) ; **architecture d'E10 validée** (E10-ARCH-01 à E10-ARCH-06, 2026-12-30 ; décisions résiduelles Q-E10-01 à Q-E10-04 et E10-DOC-01, §10.9) ; **E10 implémentée et qualifiée (E10, E10-R1), en attente de la validation du propriétaire et du commit humain C10** ; arbitrages ARB-E10-01 à ARB-E10-08 et décisions E9bis-D01 à E9bis-D05 validés |
 | Commit analysé | `8705fa8840f2192ff270f795c17da695fd6f1c92` |
 | Branche analysée | `lot-2-refactorisation` (identique à `master` et `upstream/master`) |
 | Verdict | **GO LOT 2 SOUS CONDITIONS** (voir section 11) |
@@ -39,6 +39,7 @@ commit `8705fa8`, sauf mention explicite de `upstream/testing`.
 | 2026-12-30 | Clôture d'E9bis enregistrée : rapport E9bis.5-R1 validé, commit documentaire `8f72266`, publication vérifiée par le propriétaire (`git ls-remote`). Décisions architecturales E10-ARCH-01 à E10-ARCH-06 validées par le propriétaire (option A ; E10-ARCH-02 option C ; E10-ARCH-04 option A révision 1) et consignées (E10-PREP-01.2) : nouveau §10.9 ; E10 (périmètre, limites de la liste statique, critères E10-CA-01 à E10-CA-10), E11, E12 (arrêt au premier échec définitif, changement intentionnel), E15 et I-10 (R-02), §10.2 et §10.7.9 (R-01 résolu au plan architectural, implémentation en E11 ; R-02 ouvert opérationnellement), §10.9.3 (changements fonctionnels du Lot 3). Avancement inchangé (11/19) ; implémentation d'E10 non autorisée | Propriétaire |
 | 2026-12-31 | Décisions résiduelles validées par le propriétaire (option A) et consignées (E10-PREP-01.2-R1) : Q-E10-01 (qualification répartie entre E10 et E12), Q-E10-02 (séparation stricte E10/E11 ; L2-AM-004 et L2-AM-005 transférés en E11), Q-E10-03 (exception au filtre initial de domaine des invitations limitée aux MXID exacts `networks.*.bot`), Q-E10-04 (I-10 test d'intégration transversal obligatoire avant la clôture d'E17 ; E15 rendue à son périmètre d'origine), E10-DOC-01 (clarification du contrat runtime, §3.1 et RT-AM-046, modification autorisée non commitée à cette date). §1.4, E10, E11, E12, E15, E17, §7.2, §7.6, §10.2, §10.7, §10.9, §11 alignés. Q-LOT3-01 reportée au Lot 3. Avancement inchangé (11/19) ; implémentation d'E10 non autorisée | Propriétaire |
 | 2026-12-31 | Référence active du dépôt `matrix-stack-docs` actualisée (§1.4, §10.9.5) après le commit humain du contrat runtime (E10-DOC-01) : révision précédente `5ce0ef2`, nouvelle révision `fb804ba` (« docs(contract): clarify technical accounts, invitation exception and admin authorization (E10-DOC-01) »). Aucune exigence modifiée ; mentions historiques de `5ce0ef2` conservées (E10-PREP-01.2-R2) | Propriétaire |
+| 2027-01-01 | Implémentation d'E10 autorisée (E10-PREP-FINAL-01) et réalisée (E10, E10-R1). Décisions du propriétaire (option A) : D-E10-1 (interface du moteur fondée sur un contexte précalculé, §3 et §5.1 alignés), D-E10-2 (choix d'implémentation IC-1 à IC-9 acceptés), D-E10-3 (artefact local `.coverage` conservé), AUD-E10-TYPE (annotations `str \| None`, union `Action`, annotations des fonctions publiques), AUD-E10-W2 (limite de l'oracle relative au compte technique Mautrix conservée ; obligation de qualification en E11), IC-6 (traitement historique d'un numéro partagé Signal absent conservé ; limite UX reportée au Lot 3). Contraintes IC-3 consignées pour E12. Exigences fonctionnelles inchangées ; avancement inchangé (11/19) jusqu'à la validation et au commit humain d'E10 | Propriétaire |
 
 Les recommandations d'origine sont conservées dans les tableaux pour la
 traçabilité ; la colonne « État » ou la mention « Décision » indique ce qui a
@@ -162,7 +163,7 @@ environnement de l'ancien poste compris, actualisation reportée).
 | E8 | `b36a19a` |
 | E9 | `c8b14ef` |
 | E9bis | `498de81` (C9bis) ; commit documentaire `8f72266` — clôturée et publiée (2026-12-30) |
-| E10 | Non commencée ; architecture validée (E10-ARCH-01 à E10-ARCH-06, §10.9) ; implémentation non autorisée |
+| E10 | Implémentée et qualifiée (E10, E10-R1), non commitée ; en attente de la validation du propriétaire et du commit humain C10 |
 
 ### 2.1 Commit, branche, working tree
 
@@ -454,12 +455,12 @@ src/arn_messager/
   logs.py            configuration du logging, filtre de rédaction des secrets
   i18n.py            Translator (langue injectée, sans état global)
   mautrix.py         construction des commandes par réseau (préfixe, verbe, arguments) ; délais nommés
-  actions.py         dataclasses : SendText, Invite, Join, Leave, Forget, Wait
-  decisions.py       fonctions pures : on_invite(snapshot, event, cfg) / on_message(...) → list[Action]
+  actions.py         dataclasses figées : Join, Leave, Forget, SendText, SendBridgeCommand, Wait, Invite ; union Action
+  decisions.py       fonctions pures : on_invite(config, InviteContext) / on_message(config, MessageContext) → list[Action]
   matrix_gateway.py  adaptateur mince sur nio.AsyncClient : exécute les actions, vérifie les réponses
   session.py         SessionStore : lecture/écriture atomique de /data/session (0600/0700)
   auth.py            stratégie de connexion : session valide → login par fichier → une seule réauthentification
-  bot.py             assemblage : callbacks nio → snapshot → decisions → gateway ; filtre de démarrage
+  bot.py             assemblage : callbacks nio → contexte → decisions → gateway ; filtre de démarrage
 tests/
   legacy/            tests de caractérisation sur arn-messager.py (supprimés en fin de lot)
   unit/              mxid, config, i18n, mautrix, decisions, session, logs
@@ -471,14 +472,22 @@ arn-messager.py      supprimé en fin de lot, sans shim (A-07)
 
 ### 5.1 Responsabilités
 
-- **`decisions.py`** est le cœur testable. Il reçoit un `RoomSnapshot`
-  (identifiant, membres, niveaux de pouvoir, chiffré ou non), l'événement
-  (expéditeur, corps, `state_key`) et la configuration, puis renvoie une liste
-  ordonnée d'`Action`. Il n'importe pas `nio`. Les délais de bridge y sont des
-  `Wait(seconds)` explicites, ce qui permet de vérifier la séquence sans
-  attendre. Il contrôle l'activation des réseaux (`networks.*.enabled`)
-  **avant** de produire les actions correspondantes : aucune action destinée
-  à un bridge désactivé (§10.7, ARB-E10-01 à ARB-E10-03).
+- **`decisions.py`** est le cœur testable (interface alignée le 2027-01-01,
+  D-E10-1). `on_invite(config, context: InviteContext)` et
+  `on_message(config, context: MessageContext)` reçoivent la configuration
+  validée (`Config`, E6) et un contexte immuable portant les résultats des
+  contrôles d'identification, d'autorisation et de parsing (Q-E10-02), et
+  renvoient une liste statique et ordonnée d'`Action` (`list[Action]`,
+  E10-ARCH-01), union des sept dataclasses d'`actions.py` sans classe de
+  base commune. Le moteur n'analyse ni n'identifie rien lui-même : en E10,
+  ces contrôles restent ceux du script historique ; leur calcul à partir du
+  salon et de l'événement est introduit par E11 (identification,
+  autorisation, parsing) et assemblé par E12 (`bot.py`). Il n'importe pas
+  `nio`. Les délais de bridge y sont des `Wait(seconds)` explicites, ce qui
+  permet de vérifier la séquence sans attendre. Il contrôle l'activation des
+  réseaux (`networks.*.enabled`) **avant** de produire les actions
+  correspondantes : aucune action destinée à un bridge désactivé (§10.7,
+  ARB-E10-01 à ARB-E10-03).
 - **`mautrix.py`** construit les chaînes de commandes à partir de la
   configuration d'un réseau, sans décider de leur autorisation ni de leur
   exécution (E9).
@@ -983,10 +992,12 @@ l'étape précédente passent.
 
 ### E10 — Extraction des décisions (iso-fonctionnelle, avec exceptions arbitrées)
 
-- **Statut** (2026-12-30) : non commencée ; architecture validée par
-  E10-ARCH-01 à E10-ARCH-06 (§10.9) ; **implémentation non autorisée**. La
-  validation architecturale ne vaut ni autorisation d'implémentation ni
-  qualification opérationnelle.
+- **Statut** (2027-01-01) : implémentation autorisée (E10-PREP-FINAL-01,
+  2026-12-31), réalisée et qualifiée (E10, E10-R1) ; en attente de la
+  validation du propriétaire et du commit humain C10. Historique : au
+  2026-12-30, non commencée, architecture validée par E10-ARCH-01 à
+  E10-ARCH-06 (§10.9), implémentation non autorisée. La qualification
+  unitaire d'E10 ne vaut pas qualification opérationnelle (E12, I-10).
 - **Objectif** : L2-AM-022, 036 (L2-AM-004 et L2-AM-005, remplacement des
   valeurs codées en dur d'identification et d'autorisation, sont transférés
   en E11 par Q-E10-02) ; application des arbitrages
@@ -1110,7 +1121,36 @@ l'étape précédente passent.
 - **Dépendances** : E6, E8, E9, **E9bis (obligatoire, clôturée)** ;
   décisions architecturales E10-ARCH-01 à E10-ARCH-06 (validées le
   2026-12-30) ; **autorisation explicite d'implémentation du propriétaire**
-  (non donnée à ce jour).
+  (donnée le 2026-12-31, E10-PREP-FINAL-01).
+- **Implémentation réalisée** (E10, E10-R1 ; décisions du propriétaire,
+  option A, 2027-01-01) :
+  - interface (D-E10-1) : `on_invite(config, context: InviteContext)`,
+    `on_message(config, context: MessageContext)` → `list[Action]` ;
+    contextes immuables de booléens issus des contrôles historiques, texte
+    déjà traité par `strip()` et cible `!am <mxid>` déjà analysée ;
+  - choix d'implémentation acceptés (D-E10-2) : contexte précalculé (IC-1) ;
+    deux types d'envoi, `SendText` (message aux membres) et
+    `SendBridgeCommand` (commande destinée au bridge d'un réseau activé)
+    (IC-2) ; paramètre statique `Invite.error_prefix` (IC-3) ; refus C-06
+    par la clé `not_sole_allowed_member` d'E8 (IC-4) ; instance d'exemple
+    `matrix.allowed_domains[0]` (IC-5) ; `bot_number` égal à
+    `networks.signal.shared_number`, ou chaîne vide s'il est absent (IC-6) ;
+    `Translator(config.bot.lang)` (IC-7) ; commentaires en anglais des
+    nouveaux modules (IC-8) ; noms `on_invite`/`on_message` (IC-9) ;
+  - annotations (AUD-E10-TYPE) : `str | None` pour `Invite.error_prefix`,
+    `InviteContext.sender_bridge` et `MessageContext.invite_target` ; union
+    `Action` des sept actions, sans hiérarchie ; fonctions publiques
+    annotées ; syntaxe compatible Python 3.10 ; aucune dépendance de
+    vérification de types ;
+  - IC-6 : numéro partagé Signal absent ou vide conservé selon le
+    comportement historique, sans traduction alternative ni
+    `shared_number` obligatoire ; le message incomplet est une limite UX
+    temporaire acceptée, reportée au Lot 3 ;
+  - AUD-E10-W2 : l'oracle des tests différentiels ne reproduit pas le
+    compte technique Mautrix codé en dur (L2-AM-004, critère S-02) ; aucune
+    équivalence n'est revendiquée pour un salon contenant ce compte ; la
+    qualification correspondante est une obligation d'E11 ;
+  - D-E10-3 : l'artefact local `.coverage`, ignoré par Git, est conservé.
 - **Commit** : C10.
 
 ### E11 — Corrections de sécurité du parsing et de l'autorisation
@@ -1208,6 +1248,12 @@ l'étape précédente passent.
   mécanismes d'exécution historiques conservés en E10 (E10-ARCH-01). Il ne
   doit pas être introduit avant E12. L'amélioration systématique des
   indications données aux utilisateurs relève du Lot 3.
+- **Contraintes issues d'E10** (IC-3, 2027-01-01) : `Invite.error_prefix`
+  à `None` supprime uniquement le message d'erreur dans le salon, jamais la
+  journalisation technique de l'échec ; ni le message ni le journal ne
+  divulguent d'information sensible ; `error_prefix` ne détermine pas la
+  poursuite de la séquence : la politique d'échec d'exécution relève
+  exclusivement d'E12.
 - **Tests** : `AsyncMock` ; `asyncio.sleep` patché pour vérifier les durées ;
   test garde-fou qui échoue si `time.sleep` est importé dans le package
   (analyse AST de `src/`) ; erreurs d'exécution avec un réseau désactivé :
@@ -1692,7 +1738,7 @@ colonne « État » consigne la décision.
 | R-02 : nécessité de la promotion du bot avant `!am <mxid>` lorsque WhatsApp est désactivé (§10.7.9) | Comportement fixé par ARB-E10-01, ARB-E10-03 et E10-ARCH-03 (2026-12-30) ; **ouvert opérationnellement** jusqu'à la réussite d'I-10 | Permissions Matrix requises : prérequis d'infrastructure ; qualification par le test transversal I-10, requis avant la clôture d'E17 (Q-E10-04) |
 | Réserves du chargeur de configuration RES-E6-01 à RES-E6-05 (E6) | Ouvertes ; RES-E6-01 à arbitrer, RES-E6-02 à RES-E6-05 durcissements facultatifs à arbitrer (consignées le 2026-12-29) | Aucun comportement modifié ; hors périmètre d'E9bis, sauf la part de RES-E6-03 couverte par ARB-E10-08 |
 | Écarts documentaires résiduels (§10.8) | Consignés le 2026-12-29 : ECD-01 ouvert (notification en salon chiffré, avant E15) ; ECD-02 à ECD-05 corrigés documentairement le 2026-12-29 | Aucun impact technique ; aucune exigence modifiée |
-| Décisions architecturales d'E10 (§10.9) | Validées : E10-ARCH-01 à E10-ARCH-06 (2026-12-30) ; Q-E10-01 à Q-E10-04 et E10-DOC-01 (consignées le 2026-12-31) ; implémentation d'E10 non autorisée | Liste statique d'actions ; séparation E10/E11 ; qualification répartie E10/E12 ; arrêt au premier échec en E12 ; I-10 transversal ; syntaxe canonique stricte au Lot 3 (Q-LOT3-01 reportée) |
+| Décisions architecturales d'E10 (§10.9) | Validées : E10-ARCH-01 à E10-ARCH-06 (2026-12-30) ; Q-E10-01 à Q-E10-04 et E10-DOC-01 (consignées le 2026-12-31) ; implémentation d'E10 autorisée (E10-PREP-FINAL-01) et réalisée, en attente de validation et du commit C10 | Liste statique d'actions ; séparation E10/E11 ; qualification répartie E10/E12 ; arrêt au premier échec en E12 ; I-10 transversal ; syntaxe canonique stricte au Lot 3 (Q-LOT3-01 reportée) |
 
 Aucun point n'est `BLOCKING` au sens d'un empêchement technique. E0 à E9bis
 sont réalisées. E10 peut porter sur la configuration de référence et, en
