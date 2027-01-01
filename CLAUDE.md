@@ -20,7 +20,7 @@ Toute modification de ces documents se fait dans ce dépôt, avec l'accord expli
 ## Lot en cours
 Branche `lot-2-refactorisation`, base validée `8705fa8`. Ne pas fusionner `upstream/testing` ; ses changements peuvent être étudiés individuellement.
 
-État : E0 à E9bis terminées, commitées et publiées (E9bis : C9bis `498de81`, documentation `8f72266`) ; E10 non commencée et non autorisée. Les points résiduels R-01 et R-02 (§10.7.9 du plan) restent ouverts et doivent être arbitrés avant l'implémentation des chemins concernés. Suivre les étapes dans l'ordre du plan, avec validation humaine à chaque étape.
+État : E0 à E9bis terminées, commitées et publiées (E9bis : C9bis `498de81`, documentation `8f72266`) ; E10 terminée et clôturée (C10 `3b0c74a`, E10-R1-FINAL-01), publication en attente ; avancement 12/19. Prochaine étape : E11, qui nécessite une préparation et une autorisation explicite d'implémentation du propriétaire. R-01 est résolu au plan architectural (E10-ARCH-02, Q-E10-03), son implémentation relevant d'E11 ; R-02 reste ouvert opérationnellement jusqu'au test d'intégration I-10 (§10.7.9 et §10.9 du plan). Suivre les étapes dans l'ordre du plan, avec validation humaine à chaque étape.
 
 ## Arbitrages validés A-01 à A-08
 - A-01 : conserver la base `8705fa8`.
